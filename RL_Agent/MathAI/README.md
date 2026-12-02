@@ -47,11 +47,6 @@ Masukkan difficulty, jumlah epoch, batch size, dan learning rate.
 
 Contoh:
 
-Training
-Masukkan difficulty, jumlah epoch, batch size, dan learning rate.
-
-Contoh:
-
 ```Text
 Difficulty (1-5, default 1): 1
 Epochs (default 150): 150
