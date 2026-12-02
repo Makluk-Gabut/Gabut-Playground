@@ -1,6 +1,6 @@
 # TagMind
 
-TagMind adalah eksperimen **reinforcement learning** berupa permainan kejar-kejaran antara dua agen di peta 10×10.
+TagMind adalah eksperimen **reinforcement learning** berupa permainan kejar-kejaran sekaligus proyek Reinforcement Learning pertamaku antara dua agen di peta 10×10.
 
 - **Chaser** berusaha mengejar dan menangkap Runner.
 - **Runner** berusaha menghindari Chaser dan bertahan sampai batas langkah episode.
