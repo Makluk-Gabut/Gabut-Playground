@@ -1,164 +1,234 @@
-# TorchLM-v2 (Bob)
+# TorchLM-v2 — Bob
 
-Model bahasa kecil berbahasa Indonesia dengan sekitar 20 juta parameter, dilatih dari nol memakai PyTorch. Ini versi kedua dari seri TorchLM, proyek pribadi untuk belajar membangun model bahasa dari awal. Nama modelnya Bob.
+Bob is a small Indonesian-language model with approximately 20 million parameters, trained from scratch with PyTorch. It is the second version in TorchLM, a personal project for learning how to build language models. The model is named Bob.
 
-> Ini model eksperimen. Kalimatnya cukup lancar, tetapi faktanya sering salah, dan ia bukan model chat atau model yang mengikuti instruksi. Baca bagian [Keterbatasan](#keterbatasan) sebelum memakainya.
+This is an experimental model. Its sentences can sound fluent, but its factual accuracy is poor. It is a base language model, not a chat or instruction-following model. Read the [Limitations](#limitations) section before using it.
 
-## Ringkasan
+## At a glance
 
-| | |
+| Item | Details |
 |---|---|
-| Arsitektur | Transformer decoder dengan 6 layer, 8 head, dimensi 512, FFN SwiGLU (1024), RoPE, LayerNorm sebelum sublayer, dan embedding yang dibagi dengan LM head |
-| Parameter | 19.965.440 |
-| Vocab | 8.195 token (BPE tingkat byte) |
-| Context | 1.024 token |
-| Data | sekitar 627 juta token train dan 33 juta token validation, bahasa Indonesia |
-| Training | 9.300 step, batch 42 kali 1.024 token (sekitar 400 juta token), 2 jam 53 menit di satu GPU T4 |
-| Hasil akhir | val loss 3,287 dan perplexity 26,77 |
+| Architecture | Decoder-only Transformer; 6 layers, 8 heads, 512 hidden dimensions; SwiGLU FFN (1,024); RoPE; pre-LayerNorm; tied input and output embeddings |
+| Parameters | 19,965,440 |
+| Vocabulary | 8,195 tokens; byte-level BPE |
+| Context length | 1,024 tokens |
+| Data | Indonesian; approximately 627 million training tokens and 33 million validation tokens |
+| Training | 9,300 steps; batch size 42 × 1,024 tokens; approximately 400 million tokens processed |
+| Training time | 2 hours 53 minutes on one NVIDIA T4 GPU |
+| Final validation loss | 3.287 |
+| Final validation perplexity | 26.77 |
 
-## Seri TorchLM
+## TorchLM series
 
-| Versi | Model | Keterangan |
+| Version | Model | Description |
 |---|---|---|
-| v1 | Leo | Dilatih dengan karya Shakespeare berbahasa Inggris |
-| v2 | Bob | Bahasa Indonesia, sekitar 20 juta parameter (repo ini) |
-| v3 | rencana | Model lebih besar (sekitar 50 juta) dengan data lebih banyak dan lebih bersih |
-| v4 | rencana | Belum ditentukan |
+| v1 | Leo | Trained on English-language Shakespeare |
+| v2 | Bob | Indonesian, approximately 20 million parameters; this project |
+| v3 | Planned | A larger model (approximately 50 million parameters) trained on more and cleaner data |
+| v4 | Planned | Not yet determined |
 
-## Hasil
+## Results
 
-### Kurva validasi
+### Validation loss
 
-Loss validasi diestimasi dari 50 batch acak.
+Validation loss was estimated using 50 random batches.
 
-| Step | Val loss | Perplexity |
+| Step | Validation loss | Perplexity |
 |---:|---:|---:|
-| 1.000 | 4,0963 | 60,12 |
-| 2.000 | 3,7400 | 42,10 |
-| 3.000 | 3,6226 | 37,44 |
-| 4.000 | 3,4966 | 33,00 |
-| 5.000 | 3,5042 | 33,26 |
-| 6.000 | 3,4475 | 31,42 |
-| 7.000 | 3,3805 | 29,38 |
-| 8.000 | 3,3491 | 28,48 |
-| 9.000 | 3,3313 | 27,98 |
-| 9.300 | 3,2872 | 26,77 |
+| 1,000 | 4.0963 | 60.12 |
+| 2,000 | 3.7400 | 42.10 |
+| 3,000 | 3.6226 | 37.44 |
+| 4,000 | 3.4966 | 33.00 |
+| 5,000 | 3.5042 | 33.26 |
+| 6,000 | 3.4475 | 31.42 |
+| 7,000 | 3.3805 | 29.38 |
+| 8,000 | 3.3491 | 28.48 |
+| 9,000 | 3.3313 | 27.98 |
+| 9,300 | 3.2872 | 26.77 |
 
-Train loss akhir adalah 3,2955, hampir sama dengan val loss, jadi tidak ada tanda overfitting. Gradient norm stabil di antara 0,45 dan 0,52 sepanjang training. Dengan 9.300 step model baru melihat sekitar 0,64 epoch dari data train. Percobaan sebelum perbaikan (dijelaskan di bawah) berhenti di val loss sekitar 3,76 dengan konfigurasi yang berbeda: batch 80, context 512, dan 13.000 step.
+Final training loss was 3.2955, close to the validation loss, with no clear sign of overfitting. The gradient norm remained between 0.45 and 0.52 during training. After 9,300 steps, the model had processed approximately 0.64 epochs of the training data.
 
-### Kualitas teks
+An earlier experiment, before the fixes described below, stopped at a validation loss of approximately 3.76. It used a different configuration: batch size 80, context length 512, and 13,000 steps.
 
-Model diuji dengan 7 prompt, 5 berbahasa Indonesia dan 2 berbahasa Inggris. Tiap prompt dijalankan sekali dengan greedy dan tiga kali dengan sampling (`temperature 0.8`, `top-k 40`, `top-p 0.9`, `repetition-penalty 1.1`). Skor unik 3 gram bernilai 1,00 jika tidak ada pengulangan, dan makin kecil berarti makin repetitif.
+### Text quality
 
-| Mode | Prompt Indonesia | Prompt Inggris |
+The model was tested with seven prompts: five in Indonesian and two in English. Each prompt was run once with greedy decoding and three times with sampling (`temperature=0.8`, `top-k=40`, `top-p=0.9`, `repetition penalty=1.1`).
+
+“Distinct 3-gram” is the fraction of word trigrams that are unique. A score of 1.00 means no trigram repetitions; lower scores indicate more repetition. This metric does **not** measure coherence or factual accuracy.
+
+| Decoding mode | Indonesian prompts | English prompts |
 |---|---:|---:|
-| Greedy | 0,13 sampai 0,23 | 0,17 sampai 0,28 |
-| Sampling (rata rata) | 0,98 | 0,98 |
+| Greedy | 0.13–0.23 | 0.17–0.28 |
+| Sampling, average | 0.98 | 0.98 |
 
-Decoding greedy selalu masuk ke loop dan mengulang kalimat yang sama. Itu wajar untuk model sekecil ini. Dengan sampling, teks berbahasa Indonesia lancar dan tata bahasanya cukup rapi, tetapi koherensinya hanya bertahan satu sampai dua kalimat sebelum topik bergeser. Bahasa Inggris tidak berfungsi karena datanya berbahasa Indonesia, dan keluarannya kadang berpindah ke bahasa Indonesia di tengah kalimat.
+Greedy decoding repeatedly entered loops and repeated the same sentence. This is not unusual for a model of this size. With sampling, Indonesian output was fluent and often grammatically reasonable, but coherence usually lasted only one or two sentences before the topic shifted. English generation was poor because the training data was Indonesian; outputs sometimes switched to Indonesian mid-sentence.
 
-Contoh sampling dengan prompt "Indonesia adalah negara yang":
+Example sampled output for the prompt “Indonesia adalah negara yang”:
 
 > Indonesia adalah negara yang kaya dengan budaya dan sejarah. Negara Indonesia menjadi salah satu negara yang menjadi sumber kekayaan dunia. Negara ini memiliki penduduk yang sangat banyak. [...]
 
-Contoh greedy dengan prompt yang sama:
+Example greedy output for the same prompt:
 
 > Indonesia adalah negara yang memiliki banyak sekali kekayaan alam yang sangat luar biasa. Negara ini memiliki banyak sekali kekayaan alam yang sangat luar biasa. Negara ini memiliki banyak sekali kekayaan alam yang sangat luar biasa. [...]
 
-Contoh kegagalan faktual dari sampling: "...dimulai pada tahun 1968 oleh seorang pemuda bernama Tyrannus Kinetislav...". Nama dan tahunnya dikarang oleh model.
+A factual failure from sampling:
 
-Log training lengkap ada di `TorchLM-v2_training_log.txt`. Hasil tes prompt bisa dibuat ulang dengan `test_prompts.py` dan `compare_decoding.py`.
+> “...dimulai pada tahun 1968 oleh seorang pemuda bernama Tyrannus Kinetislav...”
 
-## Arsitektur dan konfigurasi training
+The name and year were fabricated by the model.
 
-| | |
+The complete training log is available as `TorchLM-v2_training_log.txt`. The prompt tests can be rerun with `test_prompts.py`; decoding strategies can be compared with `compare_decoding.py`.
+
+## Architecture and training configuration
+
+| Setting | Value |
 |---|---|
-| Optimizer | AdamW dengan betas 0,9 dan 0,95, weight decay 0,1 hanya untuk matriks bobot |
-| Learning rate | warmup linear 500 step, puncak 6e-4, lalu cosine decay sampai 6e-5 di step 9.300 |
-| Gradient clipping | 1,0 |
-| Dropout | 0,0 |
-| Presisi | mixed precision (`--precision auto`) |
-| Memori | activation checkpointing dan fused AdamW |
-| Inisialisasi | normal dengan std 0,02, proyeksi residual diskalakan 1/√(2 kali jumlah layer) |
-| Pemisahan data | per dokumen, 95% train dan 5% validation |
+| Optimizer | AdamW; betas 0.9 and 0.95; weight decay 0.1 applied only to weight matrices |
+| Learning rate | 500-step linear warmup; peak 6e-4; cosine decay to 6e-5 at step 9,300 |
+| Gradient clipping | 1.0 |
+| Dropout | 0.0 |
+| Precision | Mixed precision (`--precision auto`) |
+| Memory optimizations | Activation checkpointing and fused AdamW |
+| Initialization | Normal initialization with standard deviation 0.02; residual projections scaled by `1/√(2 × number of layers)` |
+| Data split | By document; 95% training and 5% validation |
 
-## Perbaikan penting selama pengembangan
+## Important development fixes
 
-Percobaan awal v2 menghasilkan teks yang repetitif dan melantur. Audit menemukan tiga penyebab utama.
+The first v2 experiment produced repetitive and incoherent text. An audit identified three main causes:
 
-Pertama, RoPE salah. Sudut posisi disusun dengan `cat` (setengah demi setengah), sedangkan rotasinya memasangkan elemen genap dan ganjil yang bersebelahan. Akibatnya norm vektor tidak terjaga, dengan selisih maksimum 0,915. Perbaikannya memakai `angles.repeat_interleave(2, dim=-1)`.
+1. **Incorrect RoPE layout.** Positional angles were concatenated in halves, while the rotation paired adjacent even and odd elements. This failed to preserve vector norms, with a maximum difference of 0.915. The fix uses `angles.repeat_interleave(2, dim=-1)`.
+2. **Missing weight initialization.** The embedding used a standard normal distribution and was tied to the LM head. The random model’s initial loss was around 483, far above the expected value of approximately `ln(vocab)` or 9.0. After initialization was fixed, the initial loss was 9.08.
+3. **Constant learning rate.** Warmup and cosine decay were added, along with learning-rate and gradient-norm logging.
 
-Kedua, bobot tidak diinisialisasi. Embedding memakai distribusi normal standar dan dibagi dengan LM head, sehingga loss awal pada model acak sekitar 483, jauh di atas nilai wajar ln(vocab) yang sekitar 9,0. Setelah diperbaiki, loss awal menjadi 9,08.
+Other improvements included increasing evaluation from 5 to 50 batches, setting dropout to 0, and adding top-p sampling and a repetition penalty to `generate()`.
 
-Ketiga, learning rate konstan. Ditambahkan warmup, cosine decay, serta pencatatan learning rate dan gradient norm.
+## Usage
 
-Perbaikan kecil lainnya: evaluasi memakai 50 batch (sebelumnya 5), dropout diturunkan menjadi 0, dan `generate()` mendapat top-p serta repetition penalty.
-
-## Cara pakai
-
-Pasang dependensi:
+### Install dependencies
 
 ```bash
 pip install -r requirements.txt
 ```
 
-Untuk GPU, pasang PyTorch sesuai petunjuk di https://pytorch.org/get-started/locally/.
+For GPU use, install PyTorch according to the instructions at <https://pytorch.org/get-started/locally/>.
 
-Checkpoint `bob_best.pt` (sekitar 229 MB) tidak disertakan di repo ini karena ukurannya. Tautan unduhannya disediakan terpisah. Setelah diunduh, letakkan di folder `runs/`.
+### Download and clean the data
 
-Jalankan tes 7 prompt:
+On Google Colab, mount Google Drive:
+
+```python
+from google.colab import drive
+drive.mount("/content/drive")
+```
+
+Then download and clean the dataset:
 
 ```bash
-python test_prompts.py --run-dir runs --model-file Bob.py --tokenizer tokenizer.json
+python download_hf_wikipedia.py \
+  --output /content/drive/MyDrive/TorchLM-v2/data/idwiki_raw.jsonl
+
+python clean_wikipedia.py \
+  --input /content/drive/MyDrive/TorchLM-v2/data/idwiki_raw.jsonl \
+  --output /content/drive/MyDrive/TorchLM-v2/data/idwiki.jsonl
 ```
 
-Bandingkan beberapa strategi decoding:
+Check the dataset card and the source snapshot’s license and attribution requirements before using or redistributing the data.
+
+### Download a checkpoint
+
+Checkpoint files are not included in this repository because of their size. The `bob_best.pt` checkpoint is approximately 229 MB; its download link is provided separately. After downloading, place it in the `runs/` directory.
+
+### Test the model
+
+Run the seven-prompt test:
 
 ```bash
-python compare_decoding.py --run-dir runs --model-file Bob.py --tokenizer tokenizer.json
+python test_prompts.py \
+  --run-dir runs \
+  --model-file Bob.py \
+  --tokenizer tokenizer.json
 ```
 
-Hasilnya disimpan sebagai file `.txt` dan `.json` di folder `runs/`. Pengaturan sampling bisa diubah lewat `--temperature`, `--top-k`, `--top-p`, dan `--repetition-penalty`. Token khusus `<|pad|>`, `<|bos|>`, dan `<|eos|>` ditambahkan saat dijalankan lewat `add_special_tokens`, dan kedua skrip di atas sudah melakukannya, sehingga ukuran vocab menjadi 8.195.
-
-## Melatih ulang
-
-`Bob.py` berisi model sekaligus skrip training. Data berupa file JSONL dengan kolom `text`, dan kolom `title` bersifat opsional.
+Compare decoding strategies:
 
 ```bash
-python Bob.py --data data/train.jsonl --output-dir runs --tokenizer tokenizer.json \
-    --block-size 1024 --batch-size 42 --steps 9300 --require-gpu
+python compare_decoding.py \
+  --run-dir runs \
+  --model-file Bob.py \
+  --tokenizer tokenizer.json
 ```
 
-Jalankan `python Bob.py --help` untuk melihat semua opsi, termasuk learning rate, warmup, dan resume. Cache token (`train.bin` dan `validation.bin`) dibuat otomatis di `--output-dir` pada run pertama. Training bisa dilanjutkan dengan `--resume runs/bob_latest.pt`.
+Results are saved as `.txt` and `.json` files in `runs/`. Sampling can be adjusted with `--temperature`, `--top-k`, `--top-p`, and `--repetition-penalty`.
 
-## Struktur repo
+The test scripts add the special tokens `<|pad|>`, `<|bos|>`, and `<|eos|>` using `add_special_tokens`, bringing the tokenizer vocabulary to 8,195 tokens.
 
+### Train Bob
+
+The data file must be JSONL with a `text` field. A `title` field is optional.
+
+```bash
+python Bob.py \
+  --data data/train.jsonl \
+  --output-dir runs \
+  --tokenizer tokenizer.json \
+  --block-size 1024 \
+  --batch-size 42 \
+  --steps 9300 \
+  --require-gpu
 ```
-Bob.py                        model dan skrip training
-test_prompts.py               tes 7 prompt (5 Indonesia, 2 Inggris)
-compare_decoding.py           perbandingan greedy dan sampling
-config.json                   konfigurasi model
-tokenizer.json                tokenizer BPE
-training.csv                  catatan loss tiap evaluasi
-loss_curve.png                kurva loss
-TorchLM-v2_training_log.txt   log training lengkap
-requirements.txt
+
+Token caches (`train.bin` and `validation.bin`) are created in `--output-dir` on the first run. Resume training from the latest checkpoint with:
+
+```bash
+python Bob.py \
+  --data data/train.jsonl \
+  --output-dir runs \
+  --tokenizer tokenizer.json \
+  --resume runs/bob_latest.pt
 ```
 
-Checkpoint (`*.pt`) dan cache token (`*.bin`) tidak ada di repo karena ukurannya besar.
+Run `python Bob.py --help` for all available options, including learning-rate, warmup, and resume settings.
 
-## Keterbatasan
+## Repository structure
 
-Model ini sangat kecil. Kalimatnya lancar, tetapi fakta, nama, dan angkanya sering dikarang, jadi jangan dipakai sebagai sumber informasi. Ia adalah base model, artinya hanya melanjutkan teks dan tidak menjawab pertanyaan atau mengikuti instruksi. Bahasa Inggrisnya hampir tidak berfungsi. Topik biasanya bergeser setelah satu sampai dua kalimat, dan decoding greedy mudah masuk ke loop. Model belum melalui penyaringan keamanan atau penyelarasan apa pun, dan karena dilatih dari teks web atau ensiklopedia, keluarannya bisa memuat bias atau konten yang tidak pantas.
+```text
+TorchLM-v2/
+├── Bob.py
+├── Bob_monitor.py
+├── README.md
+├── requirements.txt
+├── test_prompts.py
+├── compare_decoding.py
+├── tokenizer/
+│   └── tokenizer.json
+└── runs/
+    ├── training.csv
+    ├── TorchLM-v2_training_log.txt
+    ├── test_prompts_bob_best_20261202_051729.json
+    ├── sample.txt
+    ├── loss_curve.png
+    ├── config.json
+    └── cache-data-marker.jsonl
+```
 
-## Data dan lisensi
+Checkpoint files (`*.pt`) and token caches (`*.bin`) are excluded from the repository because of their size.
 
-Sumber data: _[isi sumber dataset akhir]_. Formatnya JSONL berbahasa Indonesia dan dipisah per dokumen, dengan 95% untuk train (sekitar 627 juta token) dan 5% untuk validation (sekitar 33 juta token).
+## Limitations
 
-Lisensi kode: _[pilih lisensi, misalnya MIT, lalu tambahkan file LICENSE]_.
+Bob is a very small experimental model. Its sentences can sound fluent, but it often fabricates facts, names, and numbers. Do not use it as an information source.
 
-Lisensi bobot: model dilatih dari teks yang mungkin berlisensi CC BY-SA, misalnya Wikipedia. Periksa ketentuan dataset yang dipakai sebelum menggunakan atau menyebarkan bobot.
+Bob is a base model: it continues text rather than answering questions or following instructions. Its English ability is very poor. Topics usually drift after one or two sentences, and greedy decoding can get stuck in repetition loops.
 
-## Rencana
+The model has not undergone safety filtering or alignment. Since it was trained on web or encyclopedic text, its outputs may contain bias or inappropriate content.
 
-Untuk v3, rencananya memakai model yang lebih besar dengan data yang disaring lebih ketat dan dari lebih banyak sumber, serta menilainya dengan perplexity pada validation set yang sama di semua versi. Checkpoint juga akan disimpan di beberapa titik training, tidak hanya yang terakhir, supaya bisa dianalisis.
+## Data and licenses
+
+**Data sources:** The training corpus combines Indonesian-language data from Indonesian Wikipedia, FineWeb2 Indonesian, and CulturaX Indonesian. It is split by document into 95% training data (approximately 627 million tokens) and 5% validation data (approximately 33 million tokens).
+
+**Code license:** The code in this repository is licensed under the [MIT License](LICENSE).
+
+The MIT License applies to the project code. It does not automatically apply to the source datasets or model weights. Follow the license, attribution, and redistribution terms for the specific versions and subsets of Wikipedia, FineWeb2, and CulturaX used to train the model. Check those terms before distributing the datasets or checkpoint.
+
+## Roadmap
+
+For v3, the plan is to use a larger model, more carefully filtered data from a wider range of sources, and perplexity evaluations on the same validation set across versions. Checkpoints should also be saved at multiple training stages, rather than only at the end, to make later analysis possible.
