@@ -1,6 +1,5 @@
-"""TorchLM-v2 model Bob (fixed v2): Bob_fixed.py + patch resume/scheduler/sampling/CSV.
-
-Perubahan dari Bob_monitor.py (sudah ada di Bob_fixed.py):
+"""
+Bug Fix selama perjalanan:
   1. RoPE: angles di-repeat_interleave(2) agar cocok dengan rotasi pasangan (even, odd).
   2. Inisialisasi bobot: normal std 0.02 (+ skala residual), loss awal harus ~ln(vocab) ~ 9.01.
   3. LR schedule: linear warmup + cosine decay ke min_lr (fungsi murni dari step).
@@ -8,19 +7,6 @@ Perubahan dari Bob_monitor.py (sudah ada di Bob_fixed.py):
   5. Logging lr + grad_norm di CSV dan CLI; eval_batches default 50.
   6. dropout default 0.0.
   7. generate(): top-p dan repetition penalty.
-
-Patch tambahan di versi ini:
-  A. Checkpoint menyimpan state GradScaler dan RNG (Python, NumPy, PyTorch CPU/CUDA);
-     resume memulihkannya. Checkpoint lama tanpa RNG: seed = seed + start_step.
-  B. Resume memakai konfigurasi LR schedule dari checkpoint (max_lr, min_lr, warmup, total steps).
-     CLI hanya dipakai bila diberi --override-schedule (mis. untuk memperpanjang --steps).
-  C. Validasi argumen sampling (top_k >= 0, 0 < top_p <= 1, repetition_penalty > 0,
-     temperature > 0). Dicek di awal main() sehingga error tidak muncul setelah training berjam-jam.
-  D. training.csv tidak lagi tercampur antar eksperimen: run baru (tanpa --resume) memindahkan
-     log lama ke training_<timestamp>.csv; resume dengan header CSV berbeda juga dicadangkan.
-     Run baru di output dir yang sudah punya checkpoint ditolak kecuali --overwrite.
-
-Training harus dari NOL (checkpoint lama dilatih dengan RoPE yang salah).
 """
 from __future__ import annotations
 
