@@ -1,9 +1,5 @@
-"""Bandingkan strategi decoding (greedy vs berbagai sampling) untuk TorchLM-v2 (Bob).
-
-Contoh (Colab, folder yang sama dengan test_prompts.py dan Bob.py):
-    python compare_decoding.py
-    python compare_decoding.py --samples 6 --max-new-tokens 150
-    python compare_decoding.py --model-file Bob.py --checkpoint runs/bob_best.pt
+"""
+Bandingkan strategi decoding (greedy vs berbagai sampling) untuk TorchLM-v2 (Bob).
 
 Konsol hanya menampilkan tabel ringkasan; semua teks lengkap disimpan ke
 <run-dir>/compare_decoding_<checkpoint>_<waktu>.txt dan .json.
