@@ -1,9 +1,5 @@
-"""Tes 7 prompt (5 Indonesia + 2 Inggris) untuk TorchLM-v2 (Bob).
-
-Contoh (Colab, folder yang sama dengan Bob_fixed_v2_1.py):
-    python test_prompts.py
-    python test_prompts.py --samples 5 --temperature 0.7
-    python test_prompts.py --checkpoint runs/bob_best.pt runs/bob_latest.pt   # bandingkan beberapa checkpoint
+"""
+Tes 7 prompt (5 Indonesia + 2 Inggris) untuk TorchLM-v2 (Bob).
 
 Hasil dicetak dan disimpan ke <run-dir>/test_prompts_<checkpoint>_<waktu>.txt dan .json.
 Metrik "unik-3gram" = porsi trigram kata yang unik (1.00 = tanpa repetisi, makin kecil makin repetitif).
