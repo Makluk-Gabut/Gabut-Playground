@@ -1,0 +1,130 @@
+Checkpoint : /content/drive/MyDrive/TorchLM-v2/runs/bob_best.pt
+Step       : 9300 | best_val_loss: 3.287159633636475
+Model      : 19,965,440 parameter | vocab 8195 | context 1024
+Sampling   : temperature 0.8 | top-k 40 | top-p 0.9 | repetition-penalty 1.1 | seed 1337 | 3 sampel/prompt
+
+=== [id] Indonesia adalah negara yang
+--- greedy | 114 kata | unik-3gram 0.13
+Indonesia adalah negara yang memiliki banyak sekali kekayaan alam yang sangat luar biasa. Negara ini memiliki banyak sekali kekayaan alam yang sangat luar biasa. Negara ini memiliki banyak sekali kekayaan alam yang sangat luar biasa. Negara ini memiliki banyak sekali kekayaan alam yang sangat luar biasa. Negara ini memiliki banyak sekali kekayaan alam yang sangat luar biasa. Negara ini memiliki banyak sekali kekayaan alam yang sangat luar biasa. Negara ini memiliki banyak sekali kekayaan alam yang sangat luar biasa. Negara ini memiliki banyak sekali kekayaan alam yang sangat luar biasa. Negara ini memiliki banyak sekali kekayaan alam yang sangat luar biasa. Negara ini memiliki banyak sekali kekayaan alam yang sangat luar biasa. Negara ini
+
+--- sampel 1 | 92 kata | unik-3gram 1.00
+Indonesia adalah negara yang menjadi tempat para penjajah melayu dan terisolasi di seluruh dunia. Dunia Islam juga merupakan bagian dari dunia peradaban, khususnya di Indonesia. Negara-negara muslim terbesar di dunia ini telah menjadi pusat peninggalan sejarah dan sejarah Islam di Indonesia. Hal ini terbukti dengan banyaknya tuntutan pemerintah yang melarang setiap orang untuk berperang melawan kaum Muslim di Indonesia.
+Dengan demikian, kita akan merasakan bagaimana dunia Islam yang begitu kuat. Di zaman modern ini, tidak sedikit masyarakat Indonesia yang ingin mendapatkan hak-hak atau hak-hak tertentu demi memenuhi kebutuhan mereka sendiri. Padahal ada
+
+--- sampel 2 | 84 kata | unik-3gram 0.94
+Indonesia adalah negara yang kaya dengan budaya dan sejarah. Negara Indonesia menjadi salah satu negara yang menjadi sumber kekayaan dunia. Negara ini memiliki penduduk yang sangat banyak. Di Indonesia, banyak sekali yang berpendapat bahwa Indonesia merupakan negara yang kaya akan budaya. Selain itu, Indonesia juga banyak di kenal oleh orang-orang yang berprofesi sebagai penulis lepas. Bahkan, kebanyakan orang-orang Indonesia telah berprofesi menjadi penulis lepas. Ada beberapa jenis penelitian yang dipelajari dalam berbagai bidang. Beberapa diantaranya adalah penelitian tentang orang-orang yang berprofesi sebagai penulis lepas.
+
+--- sampel 3 | 100 kata | unik-3gram 0.98
+Indonesia adalah negara yang paling besar dari negara-negara seperti Australia dan Filipina. Negara ini juga memiliki penduduk yang sangat banyak, dan mempunyai penduduk terbanyak di dunia, serta memiliki populasi terbesar di dunia. Orang-orang Indonesia saat ini memiliki banyak orang di Indonesia. Orang-orang dari seluruh dunia akan menjadi pemimpin yang sangat besar bagi bangsa Indonesia. Negara ini memiliki banyak penduduk yang tidak sedikit jumlahnya. Negara ini terkenal dengan kekayaan alamnya yang luar biasa. Negara yang mempunyai penduduk yang sangat banyak dan berbagai jenis penduduknya bisa dikatakan sangat melimpah. Negara ini merupakan negara yang sangat kaya, dan sebagian besar penduduknya juga sangat
+
+=== [id] Teknologi komputer berkembang karena
+--- greedy | 105 kata | unik-3gram 0.17
+Teknologi komputer berkembang karena adanya teknologi yang canggih. Teknologi ini juga dapat digunakan untuk melakukan proses pengolahan data. Teknologi ini juga dapat digunakan untuk melakukan proses pengolahan data. Teknologi ini juga dapat digunakan untuk melakukan proses pengolahan data. Teknologi ini juga dapat digunakan untuk melakukan proses pengolahan data. Teknologi ini juga dapat digunakan untuk melakukan proses pengolahan data. Teknologi ini juga dapat digunakan untuk melakukan proses pengolahan data. Teknologi ini juga dapat digunakan untuk melakukan proses pengolahan data. Teknologi ini juga dapat digunakan untuk melakukan proses pengolahan data. Teknologi ini juga dapat digunakan untuk melakukan proses pengolahan data. Teknologi ini juga dapat digunakan untuk melakukan
+
+--- sampel 1 | 118 kata | unik-3gram 1.00
+Teknologi komputer berkembang karena berbagai fungsi yang sangat penting dalam proses pembuatan sebuah komputer. Hal ini dikarenakan proses kerja dan teknologi informasi yang sangat dibutuhkan oleh dunia kerja. Teknologi komputer juga merupakan salah satu bagian dari teknologi komputer dengan berbagai sistem operasi yang bisa kita gunakan untuk bekerja dengan baik dan memiliki performa yang lebih baik. Jika anda menginginkan komputer dengan tingkat kemampuan yang tinggi, maka ada baiknya anda melakukan riset terlebih dahulu agar bisa mengetahui apa saja yang harus dilakukan agar bisa menjadi komputer yang lebih baik dan berkualitas. Berikut adalah beberapa hal yang perlu anda ketahui ketika ingin melakukan pekerjaan tersebut. Pertama : Memilih printer yang akan digunakan adalah printer yang sangat bagus dan juga mudah
+
+--- sampel 2 | 104 kata | unik-3gram 0.93
+Teknologi komputer berkembang karena adanya sistem operasi berbasis komputer. Dengan demikian, kita tidak perlu lagi membuka browser baru atau mengakses layanan lain yang sama-sama ada. Namun, Anda juga bisa mencoba membuka aplikasi yang sama dengan menggunakan Google Chrome dan Windows versi 1.0 atau mungkin lebih ke versi Windows 7. Ini adalah fitur yang paling sering digunakan oleh pengguna Windows. Jadi, tidak akan pernah ada perbedaan antara Windows 10 dan Windows 10. Tidak ada masalah teknis pada Windows 10. Tidak ada masalah teknis pada komputer ini. Jika Anda menginginkan Windows 10 dan Windows 10, Anda harus membayar sejumlah uang untuk menggunakannya di dalam Windows 10.
+
+--- sampel 3 | 104 kata | unik-3gram 0.99
+Teknologi komputer berkembang karena berbagai perkembangan teknologi yang sangat pesat dan banyaknya penggunaan komputer juga di kenal oleh berbagai kalangan, sehingga penggunaan komputer semakin meningkat pesat.
+Pendidikan yang dilakukan secara terus menerus untuk memperoleh ilmu pengetahuan dapat dilakukan dengan sangat mudah melalui internet, sehingga dapat dilakukan dengan mudah dan cepat tanpa memerlukan biaya yang mahal. Berbagai penelitian telah membuktikan bahwa teknologi tidak hanya bisa digunakan dalam bidang teknologi namun juga digunakan sebagai sarana untuk melakukan aktivitas sehari-hari. Namun hal ini merupakan hal yang paling mudah untuk dilakukan dalam kehidupan manusia.
+Keterbatasan Internet
+Keberadaan internet bukan hanya dapat dilakukan untuk orang-orang yang memiliki akses internet
+
+=== [id] Sejarah pendidikan di Indonesia
+--- greedy | 79 kata | unik-3gram 0.21
+Sejarah pendidikan di Indonesia
+Pada tahun 1945, pemerintah Belanda mulai melakukan pengajaran di sekolah-sekolah di Indonesia. Pada tahun 1945, pemerintah Belanda mulai melakukan pengajaran di sekolah-sekolah di Indonesia. Pada tahun 1945, pemerintah Belanda mulai melakukan pengajaran di sekolah-sekolah di Indonesia. Pada tahun 1945, pemerintah Belanda mulai melakukan pengajaran di sekolah-sekolah di Indonesia. Pada tahun 1945, pemerintah Belanda mulai melakukan pengajaran di sekolah-sekolah di Indonesia. Pada tahun 1945, pemerintah Belanda mulai melakukan pengajaran di sekolah-sekolah di Indonesia. Pada tahun 1945,
+
+--- sampel 1 | 74 kata | unik-3gram 1.00
+Sejarah pendidikan di Indonesia, sudah sejak lama telah dilalui oleh berbagai kegiatan yang dilalui oleh bangsa. Hal ini dapat dilakukan dengan mengikuti pendidikan yang telah dipelopori oleh negara-negara maju seperti Belanda, Austria, Italia, dan Jerman. Pendidikan di sekolah ini dimulai pada tahun 1968 oleh seorang pemuda bernama Tyrannus Kinetislav yang bekerja di sebuah perusahaan di bawah pengawasan pemerintah Belanda yang bernama Bosch (Benefit), sedangkan pada tahun 1977, ia mulai mendirikan sekolah di Gerbang Porto.
+
+--- sampel 2 | 59 kata | unik-3gram 1.00
+Sejarah pendidikan di Indonesia
+Kredit pendidikan diawali dengan berbagai persyaratan pada masa lalu. Pada zaman Belanda, Sekolah Tinggi Pendidikan Swasta (SMA) sudah banyak dikenal masyarakat yang menduduki tingkat atas di luar negeri dan sekarang sudah mulai berafiliasi dengan sekolah swasta. Sesuai dengan peraturan pemerintah yang berlaku, maka sejak tahun 1971, Sekolah Swasta telah memiliki sekolah swasta dengan 2 cabang.
+
+--- sampel 3 | 99 kata | unik-3gram 0.96
+Sejarah pendidikan di Indonesia sangat penting. Karena itu, pemerintah harus bersinergi dalam memberikan dukungan terhadap pengembangan ilmu pengetahuan di Indonesia yang ada di Indonesia. Tugas pemerintah yang pertama adalah sebagai guru untuk mempelajari ilmu pengetahuan di Indonesia, sedangkan sebagai guru negara yang kedua adalah seorang guru untuk mendapatkan pengetahuan tentang sejarah perkembangan zaman. Dalam hal ini, guru menjadi salah satu bagian penting dalam program Pendidikan Islam. Guru harus dapat mengelola dan merancang rencana pembangunan pendidikan di Indonesia yang kemudian akan berdampak pada peningkatan kualitas pendidikan di Indonesia. Dengan demikian, maka hal tersebut akan menentukan masa depan pendidikan di Indonesia.
+
+=== [id] Kecerdasan buatan merupakan teknologi
+--- greedy | 95 kata | unik-3gram 0.23
+Kecerdasan buatan merupakan teknologi yang digunakan untuk menghasilkan produk-produk yang berkualitas. Teknologi ini juga digunakan untuk menghasilkan produk-produk yang berkualitas tinggi. Teknologi ini juga digunakan untuk menghasilkan produk-produk yang berkualitas tinggi. Teknologi ini juga digunakan untuk menghasilkan produk-produk yang berkualitas tinggi. Teknologi ini juga digunakan untuk menghasilkan produk-produk berkualitas tinggi. Teknologi ini juga digunakan untuk menghasilkan produk-produk berkualitas tinggi. Teknologi ini juga digunakan untuk menghasilkan produk-produk berkualitas tinggi. Teknologi ini juga digunakan untuk menghasilkan produk-produk berkualitas tinggi. Teknologi ini juga digunakan untuk menghasilkan produk-produk berkualitas tinggi. Teknologi ini juga digunakan untuk menghasilkan produk-produk berkualitas tinggi
+
+--- sampel 1 | 102 kata | unik-3gram 1.00
+Kecerdasan buatan merupakan teknologi yang harus dimiliki oleh semua pihak, baik itu yang berwujud manusia atau pun para pahlawan. Dalam kehidupan sehari-hari kita bisa belajar untuk membuat karya yang bermanfaat, yaitu dengan menjadi seorang pahlawan sejati. Dalam dunia bisnis, kita memiliki konsep yang lebih luas dan beragam, dimana kita akan membutuhkan sosok yang bisa menjadi pribadi yang kuat dan dapat bekerja dengan maksimal. Dari sinilah kita bisa menentukan apakah kita sebagai orang kaya atau bahkan yang sudah sukses menjadi pebisnis, karena setiap orang pasti memiliki kesabaran dalam bidang tersebut. Tidak hanya itu, kita juga perlu membangun mental kuat, sehingga akan menjadikan diri
+
+--- sampel 2 | 14 kata | unik-3gram 1.00
+Kecerdasan buatan merupakan teknologi yang berkembang, baik dari segi ekonomi maupun aspek sosial masyarakat.
+
+--- sampel 3 | 86 kata | unik-3gram 0.95
+Kecerdasan buatan merupakan teknologi yang paling sering dipakai dalam dunia komunikasi. Dalam dunia pendidikan, komputer disebut "coder". Coder adalah perangkat lunak komputer yang digunakan untuk berkomunikasi secara otomatis.
+- Kabel-C: Jenis Coder yang Tepat
+Dalam dunia pendidikan, komputer dikenal dengan istilah coder yang sering dipakai untuk berkomunikasi secara otomatis. Pada komputer biasa dikenal dengan nama Coder.
+Sistem komputer menggunakan berbagai macam sistem komputer seperti Coder, Coder, Level, Mode dan lain sebagainya. Dengan cara ini komputer tidak hanya dapat terhubung ke komputer, namun juga dapat mengirim pesan
+
+=== [id] Dalam kehidupan sehari-hari, manusia
+--- greedy | 89 kata | unik-3gram 0.23
+Dalam kehidupan sehari-hari, manusia dapat hidup dengan cara yang sama.
+- Kurang tidur
+Kurang tidur dapat menyebabkan gangguan tidur.
+- Kurang tidur dapat menyebabkan gangguan tidur.
+- Kurang tidur dapat menyebabkan gangguan tidur.
+- Kurang tidur dapat menyebabkan gangguan tidur.
+- Kurang tidur dapat menyebabkan gangguan tidur.
+- Kurang tidur dapat menyebabkan gangguan tidur.
+- Kurang tidur dapat menyebabkan gangguan tidur.
+- Kurang tidur dapat menyebabkan gangguan tidur.
+- Kurang tidur dapat menyebabkan gangguan tidur.
+- Kurang tidur dapat menyebabkan gangguan tidur.
+- Kurang tidur dapat menyebabkan gangguan tidur
+
+--- sampel 1 | 92 kata | unik-3gram 0.98
+Dalam kehidupan sehari-hari, manusia dan hewan adalah mereka yang paling banyak bergerak. Setiap orang memiliki perbedaan dan kekurangan masing-masing. Dan apa pun yang terjadi pada setiap hari, itu akan membuat Anda bahagia. Ketakutan tentang apa yang bisa dilakukan seseorang. Apa yang bisa dilakukan seseorang untuk menjadi sukses dalam waktu singkat? Ada satu hal yang dapat dilakukan, tetapi tidak ada yang lebih buruk dari itu. Anda dapat melakukan beberapa hal berikut: Berpakaian. Bentuk tubuh. Ini berarti Anda tidak perlu lagi merasa terbebani. Kulit. Kulit. Kulit. Rambut. Mulailah. Jika Anda tidak punya cukup waktu
+
+--- sampel 2 | 16 kata | unik-3gram 1.00
+Dalam kehidupan sehari-hari, manusia bisa menjadi lebih baik jika dilihat dari sudut pandang kita sebagai manusia.
+
+--- sampel 3 | 88 kata | unik-3gram 0.98
+Dalam kehidupan sehari-hari, manusia membutuhkan makan dan minum. Mereka sangat bergantung kepada makanan yang digigit. Ketika kita memiliki keinginan untuk makan, kita perlu memahami bahwa kita dapat makan secara alami.
+- Kandungan vitamin D pada daging sapi yang tinggi akan meningkatkan produksi asam lemak dan mempercepat pertumbuhan dari tubuh.
+- Campuran buah dan sayur yang kaya akan mineral.
+- Kandungan vitamin D dalam daging babi.
+- Tambahan vitamin D untuk kesehatan tubuh.
+- Lemak mengandung alkohol dan asam folat.
+- Daging sapi juga dapat berfungsi sebagai penambah naf
+
+=== [en] Artificial intelligence is a technology that
+--- greedy | 52 kata | unik-3gram 0.28
+Artificial intelligence is a technology that they are not available for their communication of their communication of their communication of their communication of their communication of their communication of their communication of their communication of their communication of their communication of their communication of their communication of their communication of their communication
+
+--- sampel 1 | 62 kata | unik-3gram 1.00
+Artificial intelligence is a technology that the rights of equipment, as analysis for example. This is a common in the first one of the future is to give our respectively when a little most important themselves and everyone addition to school. It is not available with this look at a latest news and declined someone. Author at a customers, the recommendations of
+
+--- sampel 2 | 60 kata | unik-3gram 1.00
+Artificial intelligence is a technology that the followers of the course of the thoughts of the most popularity. I've looking for your friends, but you're used from your writing and also be someone to give you with any other risks and other discipline.
+Dear affiliate marketing.
+Artificial Intelligence, Leader and Human Resources (Removalidion) adalah organisasi pemasaran yang bertujuan untuk mengoptimalkan
+
+--- sampel 3 | 64 kata | unik-3gram 0.94
+Artificial intelligence is a technology that the exercants to analysis. It's how much in everyone, you may should look at the lost cost-back to the point of a most important part of the cost of the price. Investor dapat memperoleh informasi tentang harga aset dalam waktu singkat. Untuk mendapatkan informasi tentang harga aset dalam waktu singkat, Anda bisa membaca artikel kami di bawah ini.
+
+=== [en] The history of computers began when
+--- greedy | 78 kata | unik-3gram 0.17
+The history of computers began when they are not available from the history of the history of the history of the history of the history of the history of the history of the history of the history of the history of the history of the history of the history of the history of the history of the history of the history of the history of the history of the history of the history of the history of the
+
+--- sampel 1 | 76 kata | unik-3gram 1.00
+The history of computers began when the rains for earth isn't want to be easy to be some of this features. Where weekly in the rains of city?
+Frains adalah ilmuwan dari Universitas Cambridge, Inggris yang mengemukakan bahwa mereka merupakan orang pertama yang melakukan riset tentang teknologi di bidang ilmu pengetahuan. Keterlibatan ilmuwan dalam penelitian ini dapat dibuktikan dengan penemuan-penemuan baru yang telah ditemukan pada tahun 1920-an. Ilmuwan yang berhasil menemukan pengetahuan terbaru ini adalah Galile
+
+--- sampel 2 | 68 kata | unik-3gram 0.98
+The history of computers began when their side of the certain two. Booking for available from the big cent in the page.
+The history is anything is great to be available to their last-light, but what are to have a number of his currently. They are also not only as the fees. After the current price is the function of the Cryptocurrency and the history of the hist
+
+--- sampel 3 | 67 kata | unik-3gram 0.94
+The history of computers began when the site, avoiding right. It's houses in the best party you may be suitable. The consideration is what we'll not now. The history of the came from the courses and the resistance and the best way to make the favorum. The history of the came or realisation for everything increased with your best further. You are wrong by minds to w
+
+=== RINGKASAN (sampel acak, bukan greedy)
+Indonesia : rata-rata unik-3gram 0.98 | rata-rata 82 kata | 15 sampel
+Inggris   : rata-rata unik-3gram 0.98 | rata-rata 66 kata | 6 sampel

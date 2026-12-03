@@ -1,0 +1,205 @@
+TorchLM-v2 (Bob) -- log training final (Bob_fixed_v2_1.py, batch size 42)
+Sumber: output yang ditempel pengguna di chat. Isinya tidak diubah.
+=====================================================================
+
+Drive already mounted at /content/drive; to attempt to forcibly remount, call drive.mount("/content/drive", force_remount=True).
+GPU: Tesla T4
+Context length: 1024 | Target: 9300 langkah
+Cache token yang sudah ada akan dipakai; tokenisasi tidak dijalankan.
+
+Menjalankan batch size 42 dari awal.
+PyTorch 2.14.1+cu130 | Device: cuda
+Model: Bob | Parameters: 19,965,440 (19.965M / 20M max)
+Vocab: 8,195 (8,192 max) | Activation: swiglu | Dropout: 0.0
+LR: warmup 500 -> peak 0.0006 -> cosine -> min 6e-05 @ step 9300
+Fused AdamW: on | Activation checkpointing: on
+Initial loss: 9.0838 (expected ~ ln(8195) = 9.0113)
+Step 100/9300 | train 7.2165 | lr 1.20e-04 | gnorm 0.85 | elapsed 00:03:04 | ETA 04:43:03
+Saved resumable checkpoint at step 100: /content/drive/MyDrive/TorchLM-v2/runs/bob_latest.pt
+Step 200/9300 | train 6.1375 | lr 2.40e-04 | gnorm 1.09 | elapsed 00:04:57 | ETA 03:45:57
+Saved resumable checkpoint at step 200: /content/drive/MyDrive/TorchLM-v2/runs/bob_latest.pt
+Step 300/9300 | train 5.5246 | lr 3.60e-04 | gnorm 1.02 | elapsed 00:06:49 | ETA 03:24:43
+Saved resumable checkpoint at step 300: /content/drive/MyDrive/TorchLM-v2/runs/bob_latest.pt
+Step 400/9300 | train 5.1844 | lr 4.80e-04 | gnorm 1.11 | elapsed 00:08:41 | ETA 03:13:28
+Saved resumable checkpoint at step 400: /content/drive/MyDrive/TorchLM-v2/runs/bob_latest.pt
+Step 500/9300 | train 4.9224 | lr 6.00e-04 | gnorm 0.95 | elapsed 00:10:31 | ETA 03:05:13
+Saved resumable checkpoint at step 500: /content/drive/MyDrive/TorchLM-v2/runs/bob_latest.pt
+Step 600/9300 | train 4.6929 | lr 6.00e-04 | gnorm 0.87 | elapsed 00:12:20 | ETA 02:59:04
+Saved resumable checkpoint at step 600: /content/drive/MyDrive/TorchLM-v2/runs/bob_latest.pt
+Step 700/9300 | train 4.3630 | lr 5.99e-04 | gnorm 0.71 | elapsed 00:14:08 | ETA 02:53:47
+Saved resumable checkpoint at step 700: /content/drive/MyDrive/TorchLM-v2/runs/bob_latest.pt
+Step 800/9300 | train 4.2963 | lr 5.98e-04 | gnorm 0.66 | elapsed 00:15:57 | ETA 02:49:38
+Saved resumable checkpoint at step 800: /content/drive/MyDrive/TorchLM-v2/runs/bob_latest.pt
+Step 900/9300 | train 4.2344 | lr 5.97e-04 | gnorm 0.64 | elapsed 00:17:46 | ETA 02:45:53
+Saved resumable checkpoint at step 900: /content/drive/MyDrive/TorchLM-v2/runs/bob_latest.pt
+Step 1000/9300 | train 4.1098 | val 4.0963 | ppl 60.12 | lr 5.96e-04 | gnorm 0.66 | elapsed 00:20:05 | ETA 02:46:41
+Saved resumable checkpoint at step 1000: /content/drive/MyDrive/TorchLM-v2/runs/bob_latest.pt
+Step 1100/9300 | train 4.0224 | lr 5.94e-04 | gnorm 0.58 | elapsed 00:22:01 | ETA 02:44:09
+Saved resumable checkpoint at step 1100: /content/drive/MyDrive/TorchLM-v2/runs/bob_latest.pt
+Step 1200/9300 | train 4.0079 | lr 5.92e-04 | gnorm 0.58 | elapsed 00:23:49 | ETA 02:40:46
+Saved resumable checkpoint at step 1200: /content/drive/MyDrive/TorchLM-v2/runs/bob_latest.pt
+Step 1300/9300 | train 3.8952 | lr 5.89e-04 | gnorm 0.56 | elapsed 00:25:37 | ETA 02:37:38
+Saved resumable checkpoint at step 1300: /content/drive/MyDrive/TorchLM-v2/runs/bob_latest.pt
+Step 1400/9300 | train 3.8739 | lr 5.86e-04 | gnorm 0.54 | elapsed 00:27:26 | ETA 02:34:53
+Saved resumable checkpoint at step 1400: /content/drive/MyDrive/TorchLM-v2/runs/bob_latest.pt
+Step 1500/9300 | train 3.8206 | lr 5.83e-04 | gnorm 0.53 | elapsed 00:29:16 | ETA 02:32:15
+Saved resumable checkpoint at step 1500: /content/drive/MyDrive/TorchLM-v2/runs/bob_latest.pt
+Step 1600/9300 | train 3.7647 | lr 5.79e-04 | gnorm 0.50 | elapsed 00:31:06 | ETA 02:29:40
+Saved resumable checkpoint at step 1600: /content/drive/MyDrive/TorchLM-v2/runs/bob_latest.pt
+Step 1700/9300 | train 3.9333 | lr 5.76e-04 | gnorm 0.52 | elapsed 00:32:55 | ETA 02:27:10
+Saved resumable checkpoint at step 1700: /content/drive/MyDrive/TorchLM-v2/runs/bob_latest.pt
+Step 1800/9300 | train 3.7846 | lr 5.71e-04 | gnorm 0.50 | elapsed 00:34:42 | ETA 02:24:36
+Saved resumable checkpoint at step 1800: /content/drive/MyDrive/TorchLM-v2/runs/bob_latest.pt
+Step 1900/9300 | train 3.7956 | lr 5.67e-04 | gnorm 0.49 | elapsed 00:36:30 | ETA 02:22:11
+Saved resumable checkpoint at step 1900: /content/drive/MyDrive/TorchLM-v2/runs/bob_latest.pt
+Step 2000/9300 | train 3.7545 | val 3.7400 | ppl 42.10 | lr 5.62e-04 | gnorm 0.50 | elapsed 00:38:26 | ETA 02:20:18
+Saved resumable checkpoint at step 2000: /content/drive/MyDrive/TorchLM-v2/runs/bob_latest.pt
+Step 2100/9300 | train 3.7162 | lr 5.57e-04 | gnorm 0.51 | elapsed 00:40:27 | ETA 02:18:43
+Saved resumable checkpoint at step 2100: /content/drive/MyDrive/TorchLM-v2/runs/bob_latest.pt
+Step 2200/9300 | train 3.6591 | lr 5.52e-04 | gnorm 0.47 | elapsed 00:42:14 | ETA 02:16:19
+Saved resumable checkpoint at step 2200: /content/drive/MyDrive/TorchLM-v2/runs/bob_latest.pt
+Step 2300/9300 | train 3.7548 | lr 5.46e-04 | gnorm 0.48 | elapsed 00:44:04 | ETA 02:14:08
+Saved resumable checkpoint at step 2300: /content/drive/MyDrive/TorchLM-v2/runs/bob_latest.pt
+Step 2400/9300 | train 3.7882 | lr 5.40e-04 | gnorm 0.48 | elapsed 00:45:53 | ETA 02:11:57
+Saved resumable checkpoint at step 2400: /content/drive/MyDrive/TorchLM-v2/runs/bob_latest.pt
+Step 2500/9300 | train 3.6382 | lr 5.34e-04 | gnorm 0.46 | elapsed 00:47:41 | ETA 02:09:44
+Saved resumable checkpoint at step 2500: /content/drive/MyDrive/TorchLM-v2/runs/bob_latest.pt
+Step 2600/9300 | train 3.6957 | lr 5.28e-04 | gnorm 0.46 | elapsed 00:49:29 | ETA 02:07:32
+Saved resumable checkpoint at step 2600: /content/drive/MyDrive/TorchLM-v2/runs/bob_latest.pt
+Step 2700/9300 | train 3.7895 | lr 5.21e-04 | gnorm 0.49 | elapsed 00:51:17 | ETA 02:05:22
+Saved resumable checkpoint at step 2700: /content/drive/MyDrive/TorchLM-v2/runs/bob_latest.pt
+Step 2800/9300 | train 3.6714 | lr 5.14e-04 | gnorm 0.46 | elapsed 00:53:06 | ETA 02:03:17
+Saved resumable checkpoint at step 2800: /content/drive/MyDrive/TorchLM-v2/runs/bob_latest.pt
+Step 2900/9300 | train 3.6804 | lr 5.07e-04 | gnorm 0.47 | elapsed 00:54:56 | ETA 02:01:14
+Saved resumable checkpoint at step 2900: /content/drive/MyDrive/TorchLM-v2/runs/bob_latest.pt
+Step 3000/9300 | train 3.6467 | val 3.6226 | ppl 37.44 | lr 4.99e-04 | gnorm 0.49 | elapsed 00:56:54 | ETA 01:59:30
+Saved resumable checkpoint at step 3000: /content/drive/MyDrive/TorchLM-v2/runs/bob_latest.pt
+Step 3100/9300 | train 3.5401 | lr 4.92e-04 | gnorm 0.46 | elapsed 00:58:54 | ETA 01:57:49
+Saved resumable checkpoint at step 3100: /content/drive/MyDrive/TorchLM-v2/runs/bob_latest.pt
+Step 3200/9300 | train 3.5867 | lr 4.84e-04 | gnorm 0.44 | elapsed 01:00:43 | ETA 01:55:45
+Saved resumable checkpoint at step 3200: /content/drive/MyDrive/TorchLM-v2/runs/bob_latest.pt
+Step 3300/9300 | train 3.6291 | lr 4.76e-04 | gnorm 0.47 | elapsed 01:02:32 | ETA 01:53:42
+Saved resumable checkpoint at step 3300: /content/drive/MyDrive/TorchLM-v2/runs/bob_latest.pt
+Step 3400/9300 | train 3.6351 | lr 4.68e-04 | gnorm 0.46 | elapsed 01:04:21 | ETA 01:51:40
+Saved resumable checkpoint at step 3400: /content/drive/MyDrive/TorchLM-v2/runs/bob_latest.pt
+Step 3500/9300 | train 3.6000 | lr 4.59e-04 | gnorm 0.47 | elapsed 01:06:10 | ETA 01:49:40
+Saved resumable checkpoint at step 3500: /content/drive/MyDrive/TorchLM-v2/runs/bob_latest.pt
+Step 3600/9300 | train 3.7244 | lr 4.51e-04 | gnorm 0.47 | elapsed 01:07:58 | ETA 01:47:38
+Saved resumable checkpoint at step 3600: /content/drive/MyDrive/TorchLM-v2/runs/bob_latest.pt
+Step 3700/9300 | train 3.5724 | lr 4.42e-04 | gnorm 0.44 | elapsed 01:09:46 | ETA 01:45:36
+Saved resumable checkpoint at step 3700: /content/drive/MyDrive/TorchLM-v2/runs/bob_latest.pt
+Step 3800/9300 | train 3.5563 | lr 4.33e-04 | gnorm 0.46 | elapsed 01:11:34 | ETA 01:43:35
+Saved resumable checkpoint at step 3800: /content/drive/MyDrive/TorchLM-v2/runs/bob_latest.pt
+Step 3900/9300 | train 3.4759 | lr 4.24e-04 | gnorm 0.44 | elapsed 01:13:22 | ETA 01:41:35
+Saved resumable checkpoint at step 3900: /content/drive/MyDrive/TorchLM-v2/runs/bob_latest.pt
+Step 4000/9300 | train 3.5238 | val 3.4966 | ppl 33.00 | lr 4.15e-04 | gnorm 0.44 | elapsed 01:15:21 | ETA 01:39:50
+Saved resumable checkpoint at step 4000: /content/drive/MyDrive/TorchLM-v2/runs/bob_latest.pt
+Step 4100/9300 | train 3.5525 | lr 4.06e-04 | gnorm 0.46 | elapsed 01:17:18 | ETA 01:38:03
+Saved resumable checkpoint at step 4100: /content/drive/MyDrive/TorchLM-v2/runs/bob_latest.pt
+Step 4200/9300 | train 3.4290 | lr 3.97e-04 | gnorm 0.43 | elapsed 01:19:06 | ETA 01:36:04
+Saved resumable checkpoint at step 4200: /content/drive/MyDrive/TorchLM-v2/runs/bob_latest.pt
+Step 4300/9300 | train 3.4935 | lr 3.87e-04 | gnorm 0.45 | elapsed 01:20:56 | ETA 01:34:06
+Saved resumable checkpoint at step 4300: /content/drive/MyDrive/TorchLM-v2/runs/bob_latest.pt
+Step 4400/9300 | train 3.4798 | lr 3.78e-04 | gnorm 0.44 | elapsed 01:22:44 | ETA 01:32:09
+Saved resumable checkpoint at step 4400: /content/drive/MyDrive/TorchLM-v2/runs/bob_latest.pt
+Step 4500/9300 | train 3.6014 | lr 3.68e-04 | gnorm 0.46 | elapsed 01:24:33 | ETA 01:30:11
+Saved resumable checkpoint at step 4500: /content/drive/MyDrive/TorchLM-v2/runs/bob_latest.pt
+Step 4600/9300 | train 3.5542 | lr 3.59e-04 | gnorm 0.47 | elapsed 01:26:21 | ETA 01:28:13
+Saved resumable checkpoint at step 4600: /content/drive/MyDrive/TorchLM-v2/runs/bob_latest.pt
+Step 4700/9300 | train 3.5476 | lr 3.49e-04 | gnorm 0.46 | elapsed 01:28:08 | ETA 01:26:16
+Saved resumable checkpoint at step 4700: /content/drive/MyDrive/TorchLM-v2/runs/bob_latest.pt
+Step 4800/9300 | train 3.4965 | lr 3.40e-04 | gnorm 0.44 | elapsed 01:29:57 | ETA 01:24:20
+Saved resumable checkpoint at step 4800: /content/drive/MyDrive/TorchLM-v2/runs/bob_latest.pt
+Step 4900/9300 | train 3.4865 | lr 3.30e-04 | gnorm 0.46 | elapsed 01:31:47 | ETA 01:22:25
+Saved resumable checkpoint at step 4900: /content/drive/MyDrive/TorchLM-v2/runs/bob_latest.pt
+Step 5000/9300 | train 3.5060 | val 3.5042 | ppl 33.26 | lr 3.20e-04 | gnorm 0.45 | elapsed 01:33:45 | ETA 01:20:38
+Saved resumable checkpoint at step 5000: /content/drive/MyDrive/TorchLM-v2/runs/bob_latest.pt
+Step 5100/9300 | train 3.5080 | lr 3.11e-04 | gnorm 0.47 | elapsed 01:35:33 | ETA 01:18:41
+Saved resumable checkpoint at step 5100: /content/drive/MyDrive/TorchLM-v2/runs/bob_latest.pt
+Step 5200/9300 | train 3.4314 | lr 3.01e-04 | gnorm 0.46 | elapsed 01:37:22 | ETA 01:16:46
+Saved resumable checkpoint at step 5200: /content/drive/MyDrive/TorchLM-v2/runs/bob_latest.pt
+Step 5300/9300 | train 3.4900 | lr 2.92e-04 | gnorm 0.45 | elapsed 01:39:12 | ETA 01:14:52
+Saved resumable checkpoint at step 5300: /content/drive/MyDrive/TorchLM-v2/runs/bob_latest.pt
+Step 5400/9300 | train 3.4026 | lr 2.82e-04 | gnorm 0.44 | elapsed 01:41:01 | ETA 01:12:57
+Saved resumable checkpoint at step 5400: /content/drive/MyDrive/TorchLM-v2/runs/bob_latest.pt
+Step 5500/9300 | train 3.4551 | lr 2.73e-04 | gnorm 0.45 | elapsed 01:42:51 | ETA 01:11:04
+Saved resumable checkpoint at step 5500: /content/drive/MyDrive/TorchLM-v2/runs/bob_latest.pt
+Step 5600/9300 | train 3.3218 | lr 2.63e-04 | gnorm 0.44 | elapsed 01:44:41 | ETA 01:09:10
+Saved resumable checkpoint at step 5600: /content/drive/MyDrive/TorchLM-v2/runs/bob_latest.pt
+Step 5700/9300 | train 3.4611 | lr 2.54e-04 | gnorm 0.46 | elapsed 01:46:31 | ETA 01:07:16
+Saved resumable checkpoint at step 5700: /content/drive/MyDrive/TorchLM-v2/runs/bob_latest.pt
+Step 5800/9300 | train 3.4654 | lr 2.45e-04 | gnorm 0.47 | elapsed 01:48:21 | ETA 01:05:23
+Saved resumable checkpoint at step 5800: /content/drive/MyDrive/TorchLM-v2/runs/bob_latest.pt
+Step 5900/9300 | train 3.4271 | lr 2.36e-04 | gnorm 0.46 | elapsed 01:50:09 | ETA 01:03:29
+Saved resumable checkpoint at step 5900: /content/drive/MyDrive/TorchLM-v2/runs/bob_latest.pt
+Step 6000/9300 | train 3.3547 | val 3.4475 | ppl 31.42 | lr 2.27e-04 | gnorm 0.47 | elapsed 01:52:05 | ETA 01:01:39
+Saved resumable checkpoint at step 6000: /content/drive/MyDrive/TorchLM-v2/runs/bob_latest.pt
+Step 6100/9300 | train 3.4969 | lr 2.18e-04 | gnorm 0.46 | elapsed 01:54:05 | ETA 00:59:51
+Saved resumable checkpoint at step 6100: /content/drive/MyDrive/TorchLM-v2/runs/bob_latest.pt
+Step 6200/9300 | train 3.4252 | lr 2.09e-04 | gnorm 0.47 | elapsed 01:55:54 | ETA 00:57:57
+Saved resumable checkpoint at step 6200: /content/drive/MyDrive/TorchLM-v2/runs/bob_latest.pt
+Step 6300/9300 | train 3.4497 | lr 2.01e-04 | gnorm 0.48 | elapsed 01:57:42 | ETA 00:56:02
+Saved resumable checkpoint at step 6300: /content/drive/MyDrive/TorchLM-v2/runs/bob_latest.pt
+Step 6400/9300 | train 3.4244 | lr 1.92e-04 | gnorm 0.47 | elapsed 01:59:29 | ETA 00:54:08
+Saved resumable checkpoint at step 6400: /content/drive/MyDrive/TorchLM-v2/runs/bob_latest.pt
+Step 6500/9300 | train 3.4435 | lr 1.84e-04 | gnorm 0.48 | elapsed 02:01:18 | ETA 00:52:15
+Saved resumable checkpoint at step 6500: /content/drive/MyDrive/TorchLM-v2/runs/bob_latest.pt
+Step 6600/9300 | train 3.4867 | lr 1.76e-04 | gnorm 0.49 | elapsed 02:03:07 | ETA 00:50:22
+Saved resumable checkpoint at step 6600: /content/drive/MyDrive/TorchLM-v2/runs/bob_latest.pt
+Step 6700/9300 | train 3.3435 | lr 1.68e-04 | gnorm 0.50 | elapsed 02:04:57 | ETA 00:48:29
+Saved resumable checkpoint at step 6700: /content/drive/MyDrive/TorchLM-v2/runs/bob_latest.pt
+Step 6800/9300 | train 3.4712 | lr 1.61e-04 | gnorm 0.46 | elapsed 02:06:47 | ETA 00:46:36
+Saved resumable checkpoint at step 6800: /content/drive/MyDrive/TorchLM-v2/runs/bob_latest.pt
+Step 6900/9300 | train 3.5006 | lr 1.53e-04 | gnorm 0.48 | elapsed 02:08:35 | ETA 00:44:43
+Saved resumable checkpoint at step 6900: /content/drive/MyDrive/TorchLM-v2/runs/bob_latest.pt
+Step 7000/9300 | train 3.4065 | val 3.3805 | ppl 29.38 | lr 1.46e-04 | gnorm 0.48 | elapsed 02:10:31 | ETA 00:42:53
+Saved resumable checkpoint at step 7000: /content/drive/MyDrive/TorchLM-v2/runs/bob_latest.pt
+Step 7100/9300 | train 3.3580 | lr 1.39e-04 | gnorm 0.49 | elapsed 02:12:31 | ETA 00:41:03
+Saved resumable checkpoint at step 7100: /content/drive/MyDrive/TorchLM-v2/runs/bob_latest.pt
+Step 7200/9300 | train 3.3493 | lr 1.32e-04 | gnorm 0.48 | elapsed 02:14:19 | ETA 00:39:10
+Saved resumable checkpoint at step 7200: /content/drive/MyDrive/TorchLM-v2/runs/bob_latest.pt
+Step 7300/9300 | train 3.4064 | lr 1.26e-04 | gnorm 0.48 | elapsed 02:16:06 | ETA 00:37:17
+Saved resumable checkpoint at step 7300: /content/drive/MyDrive/TorchLM-v2/runs/bob_latest.pt
+Step 7400/9300 | train 3.2910 | lr 1.20e-04 | gnorm 0.48 | elapsed 02:17:54 | ETA 00:35:24
+Saved resumable checkpoint at step 7400: /content/drive/MyDrive/TorchLM-v2/runs/bob_latest.pt
+Step 7500/9300 | train 3.3258 | lr 1.14e-04 | gnorm 0.48 | elapsed 02:19:44 | ETA 00:33:32
+Saved resumable checkpoint at step 7500: /content/drive/MyDrive/TorchLM-v2/runs/bob_latest.pt
+Step 7600/9300 | train 3.4474 | lr 1.08e-04 | gnorm 0.47 | elapsed 02:21:34 | ETA 00:31:40
+Saved resumable checkpoint at step 7600: /content/drive/MyDrive/TorchLM-v2/runs/bob_latest.pt
+Step 7700/9300 | train 3.3218 | lr 1.03e-04 | gnorm 0.49 | elapsed 02:23:23 | ETA 00:29:47
+Saved resumable checkpoint at step 7700: /content/drive/MyDrive/TorchLM-v2/runs/bob_latest.pt
+Step 7800/9300 | train 3.2693 | lr 9.78e-05 | gnorm 0.49 | elapsed 02:25:11 | ETA 00:27:55
+Saved resumable checkpoint at step 7800: /content/drive/MyDrive/TorchLM-v2/runs/bob_latest.pt
+Step 7900/9300 | train 3.2725 | lr 9.30e-05 | gnorm 0.48 | elapsed 02:26:59 | ETA 00:26:02
+Saved resumable checkpoint at step 7900: /content/drive/MyDrive/TorchLM-v2/runs/bob_latest.pt
+Step 8000/9300 | train 3.3636 | val 3.3491 | ppl 28.48 | lr 8.86e-05 | gnorm 0.50 | elapsed 02:28:55 | ETA 00:24:12
+Saved resumable checkpoint at step 8000: /content/drive/MyDrive/TorchLM-v2/runs/bob_latest.pt
+Step 8100/9300 | train 3.3317 | lr 8.44e-05 | gnorm 0.48 | elapsed 02:30:51 | ETA 00:22:21
+Saved resumable checkpoint at step 8100: /content/drive/MyDrive/TorchLM-v2/runs/bob_latest.pt
+Step 8200/9300 | train 3.3321 | lr 8.06e-05 | gnorm 0.48 | elapsed 02:32:40 | ETA 00:20:28
+Saved resumable checkpoint at step 8200: /content/drive/MyDrive/TorchLM-v2/runs/bob_latest.pt
+Step 8300/9300 | train 3.4011 | lr 7.70e-05 | gnorm 0.51 | elapsed 02:34:30 | ETA 00:18:36
+Saved resumable checkpoint at step 8300: /content/drive/MyDrive/TorchLM-v2/runs/bob_latest.pt
+Step 8400/9300 | train 3.3946 | lr 7.38e-05 | gnorm 0.48 | elapsed 02:36:20 | ETA 00:16:45
+Saved resumable checkpoint at step 8400: /content/drive/MyDrive/TorchLM-v2/runs/bob_latest.pt
+Step 8500/9300 | train 3.3838 | lr 7.09e-05 | gnorm 0.50 | elapsed 02:38:10 | ETA 00:14:53
+Saved resumable checkpoint at step 8500: /content/drive/MyDrive/TorchLM-v2/runs/bob_latest.pt
+Step 8600/9300 | train 3.2928 | lr 6.84e-05 | gnorm 0.49 | elapsed 02:39:58 | ETA 00:13:01
+Saved resumable checkpoint at step 8600: /content/drive/MyDrive/TorchLM-v2/runs/bob_latest.pt
+Step 8700/9300 | train 3.3164 | lr 6.62e-05 | gnorm 0.50 | elapsed 02:41:46 | ETA 00:11:09
+Saved resumable checkpoint at step 8700: /content/drive/MyDrive/TorchLM-v2/runs/bob_latest.pt
+Step 8800/9300 | train 3.2829 | lr 6.43e-05 | gnorm 0.50 | elapsed 02:43:34 | ETA 00:09:17
+Saved resumable checkpoint at step 8800: /content/drive/MyDrive/TorchLM-v2/runs/bob_latest.pt
+Step 8900/9300 | train 3.2967 | lr 6.27e-05 | gnorm 0.49 | elapsed 02:45:23 | ETA 00:07:26
+Saved resumable checkpoint at step 8900: /content/drive/MyDrive/TorchLM-v2/runs/bob_latest.pt
+Step 9000/9300 | train 3.2934 | val 3.3313 | ppl 27.98 | lr 6.15e-05 | gnorm 0.52 | elapsed 02:47:21 | ETA 00:05:34
+Saved resumable checkpoint at step 9000: /content/drive/MyDrive/TorchLM-v2/runs/bob_latest.pt
+Step 9100/9300 | train 3.3184 | lr 6.07e-05 | gnorm 0.50 | elapsed 02:49:14 | ETA 00:03:43
+Saved resumable checkpoint at step 9100: /content/drive/MyDrive/TorchLM-v2/runs/bob_latest.pt
+Step 9200/9300 | train 3.3992 | lr 6.02e-05 | gnorm 0.51 | elapsed 02:51:02 | ETA 00:01:51
+Saved resumable checkpoint at step 9200: /content/drive/MyDrive/TorchLM-v2/runs/bob_latest.pt
+Step 9300/9300 | train 3.2955 | val 3.2872 | ppl 26.77 | lr 6.00e-05 | gnorm 0.49 | elapsed 02:52:58 | ETA 00:00:00
+Saved resumable checkpoint at step 9300: /content/drive/MyDrive/TorchLM-v2/runs/bob_latest.pt
+Indonesia adalah negara dengan penduduk paling banyak dan luas dunia. Pada tahun 2014, Indonesia memiliki penduduk sebesar 1,8 juta jiwa (km²).
+
+Training batch 42 selesai.

@@ -1,0 +1,239 @@
+{
+  "checkpoint": "/content/drive/MyDrive/TorchLM-v2/runs/bob_best.pt",
+  "step": 9300,
+  "settings": {
+    "temperature": 0.8,
+    "top_k": 40,
+    "top_p": 0.9,
+    "repetition_penalty": 1.1,
+    "seed": 1337,
+    "samples": 3,
+    "max_new_tokens": 120
+  },
+  "results": [
+    {
+      "lang": "id",
+      "prompt": "Indonesia adalah negara yang",
+      "mode": "greedy",
+      "text": "Indonesia adalah negara yang memiliki banyak sekali kekayaan alam yang sangat luar biasa. Negara ini memiliki banyak sekali kekayaan alam yang sangat luar biasa. Negara ini memiliki banyak sekali kekayaan alam yang sangat luar biasa. Negara ini memiliki banyak sekali kekayaan alam yang sangat luar biasa. Negara ini memiliki banyak sekali kekayaan alam yang sangat luar biasa. Negara ini memiliki banyak sekali kekayaan alam yang sangat luar biasa. Negara ini memiliki banyak sekali kekayaan alam yang sangat luar biasa. Negara ini memiliki banyak sekali kekayaan alam yang sangat luar biasa. Negara ini memiliki banyak sekali kekayaan alam yang sangat luar biasa. Negara ini memiliki banyak sekali kekayaan alam yang sangat luar biasa. Negara ini",
+      "words": 114,
+      "distinct3": 0.134
+    },
+    {
+      "lang": "id",
+      "prompt": "Indonesia adalah negara yang",
+      "mode": "sampel 1",
+      "text": "Indonesia adalah negara yang menjadi tempat para penjajah melayu dan terisolasi di seluruh dunia. Dunia Islam juga merupakan bagian dari dunia peradaban, khususnya di Indonesia. Negara-negara muslim terbesar di dunia ini telah menjadi pusat peninggalan sejarah dan sejarah Islam di Indonesia. Hal ini terbukti dengan banyaknya tuntutan pemerintah yang melarang setiap orang untuk berperang melawan kaum Muslim di Indonesia.\nDengan demikian, kita akan merasakan bagaimana dunia Islam yang begitu kuat. Di zaman modern ini, tidak sedikit masyarakat Indonesia yang ingin mendapatkan hak-hak atau hak-hak tertentu demi memenuhi kebutuhan mereka sendiri. Padahal ada",
+      "words": 92,
+      "distinct3": 1.0
+    },
+    {
+      "lang": "id",
+      "prompt": "Indonesia adalah negara yang",
+      "mode": "sampel 2",
+      "text": "Indonesia adalah negara yang kaya dengan budaya dan sejarah. Negara Indonesia menjadi salah satu negara yang menjadi sumber kekayaan dunia. Negara ini memiliki penduduk yang sangat banyak. Di Indonesia, banyak sekali yang berpendapat bahwa Indonesia merupakan negara yang kaya akan budaya. Selain itu, Indonesia juga banyak di kenal oleh orang-orang yang berprofesi sebagai penulis lepas. Bahkan, kebanyakan orang-orang Indonesia telah berprofesi menjadi penulis lepas. Ada beberapa jenis penelitian yang dipelajari dalam berbagai bidang. Beberapa diantaranya adalah penelitian tentang orang-orang yang berprofesi sebagai penulis lepas.",
+      "words": 84,
+      "distinct3": 0.939
+    },
+    {
+      "lang": "id",
+      "prompt": "Indonesia adalah negara yang",
+      "mode": "sampel 3",
+      "text": "Indonesia adalah negara yang paling besar dari negara-negara seperti Australia dan Filipina. Negara ini juga memiliki penduduk yang sangat banyak, dan mempunyai penduduk terbanyak di dunia, serta memiliki populasi terbesar di dunia. Orang-orang Indonesia saat ini memiliki banyak orang di Indonesia. Orang-orang dari seluruh dunia akan menjadi pemimpin yang sangat besar bagi bangsa Indonesia. Negara ini memiliki banyak penduduk yang tidak sedikit jumlahnya. Negara ini terkenal dengan kekayaan alamnya yang luar biasa. Negara yang mempunyai penduduk yang sangat banyak dan berbagai jenis penduduknya bisa dikatakan sangat melimpah. Negara ini merupakan negara yang sangat kaya, dan sebagian besar penduduknya juga sangat",
+      "words": 100,
+      "distinct3": 0.98
+    },
+    {
+      "lang": "id",
+      "prompt": "Teknologi komputer berkembang karena",
+      "mode": "greedy",
+      "text": "Teknologi komputer berkembang karena adanya teknologi yang canggih. Teknologi ini juga dapat digunakan untuk melakukan proses pengolahan data. Teknologi ini juga dapat digunakan untuk melakukan proses pengolahan data. Teknologi ini juga dapat digunakan untuk melakukan proses pengolahan data. Teknologi ini juga dapat digunakan untuk melakukan proses pengolahan data. Teknologi ini juga dapat digunakan untuk melakukan proses pengolahan data. Teknologi ini juga dapat digunakan untuk melakukan proses pengolahan data. Teknologi ini juga dapat digunakan untuk melakukan proses pengolahan data. Teknologi ini juga dapat digunakan untuk melakukan proses pengolahan data. Teknologi ini juga dapat digunakan untuk melakukan proses pengolahan data. Teknologi ini juga dapat digunakan untuk melakukan",
+      "words": 105,
+      "distinct3": 0.175
+    },
+    {
+      "lang": "id",
+      "prompt": "Teknologi komputer berkembang karena",
+      "mode": "sampel 1",
+      "text": "Teknologi komputer berkembang karena berbagai fungsi yang sangat penting dalam proses pembuatan sebuah komputer. Hal ini dikarenakan proses kerja dan teknologi informasi yang sangat dibutuhkan oleh dunia kerja. Teknologi komputer juga merupakan salah satu bagian dari teknologi komputer dengan berbagai sistem operasi yang bisa kita gunakan untuk bekerja dengan baik dan memiliki performa yang lebih baik. Jika anda menginginkan komputer dengan tingkat kemampuan yang tinggi, maka ada baiknya anda melakukan riset terlebih dahulu agar bisa mengetahui apa saja yang harus dilakukan agar bisa menjadi komputer yang lebih baik dan berkualitas. Berikut adalah beberapa hal yang perlu anda ketahui ketika ingin melakukan pekerjaan tersebut. Pertama : Memilih printer yang akan digunakan adalah printer yang sangat bagus dan juga mudah",
+      "words": 118,
+      "distinct3": 1.0
+    },
+    {
+      "lang": "id",
+      "prompt": "Teknologi komputer berkembang karena",
+      "mode": "sampel 2",
+      "text": "Teknologi komputer berkembang karena adanya sistem operasi berbasis komputer. Dengan demikian, kita tidak perlu lagi membuka browser baru atau mengakses layanan lain yang sama-sama ada. Namun, Anda juga bisa mencoba membuka aplikasi yang sama dengan menggunakan Google Chrome dan Windows versi 1.0 atau mungkin lebih ke versi Windows 7. Ini adalah fitur yang paling sering digunakan oleh pengguna Windows. Jadi, tidak akan pernah ada perbedaan antara Windows 10 dan Windows 10. Tidak ada masalah teknis pada Windows 10. Tidak ada masalah teknis pada komputer ini. Jika Anda menginginkan Windows 10 dan Windows 10, Anda harus membayar sejumlah uang untuk menggunakannya di dalam Windows 10.",
+      "words": 104,
+      "distinct3": 0.931
+    },
+    {
+      "lang": "id",
+      "prompt": "Teknologi komputer berkembang karena",
+      "mode": "sampel 3",
+      "text": "Teknologi komputer berkembang karena berbagai perkembangan teknologi yang sangat pesat dan banyaknya penggunaan komputer juga di kenal oleh berbagai kalangan, sehingga penggunaan komputer semakin meningkat pesat.\nPendidikan yang dilakukan secara terus menerus untuk memperoleh ilmu pengetahuan dapat dilakukan dengan sangat mudah melalui internet, sehingga dapat dilakukan dengan mudah dan cepat tanpa memerlukan biaya yang mahal. Berbagai penelitian telah membuktikan bahwa teknologi tidak hanya bisa digunakan dalam bidang teknologi namun juga digunakan sebagai sarana untuk melakukan aktivitas sehari-hari. Namun hal ini merupakan hal yang paling mudah untuk dilakukan dalam kehidupan manusia.\nKeterbatasan Internet\nKeberadaan internet bukan hanya dapat dilakukan untuk orang-orang yang memiliki akses internet",
+      "words": 104,
+      "distinct3": 0.99
+    },
+    {
+      "lang": "id",
+      "prompt": "Sejarah pendidikan di Indonesia",
+      "mode": "greedy",
+      "text": "Sejarah pendidikan di Indonesia\nPada tahun 1945, pemerintah Belanda mulai melakukan pengajaran di sekolah-sekolah di Indonesia. Pada tahun 1945, pemerintah Belanda mulai melakukan pengajaran di sekolah-sekolah di Indonesia. Pada tahun 1945, pemerintah Belanda mulai melakukan pengajaran di sekolah-sekolah di Indonesia. Pada tahun 1945, pemerintah Belanda mulai melakukan pengajaran di sekolah-sekolah di Indonesia. Pada tahun 1945, pemerintah Belanda mulai melakukan pengajaran di sekolah-sekolah di Indonesia. Pada tahun 1945, pemerintah Belanda mulai melakukan pengajaran di sekolah-sekolah di Indonesia. Pada tahun 1945,",
+      "words": 79,
+      "distinct3": 0.208
+    },
+    {
+      "lang": "id",
+      "prompt": "Sejarah pendidikan di Indonesia",
+      "mode": "sampel 1",
+      "text": "Sejarah pendidikan di Indonesia, sudah sejak lama telah dilalui oleh berbagai kegiatan yang dilalui oleh bangsa. Hal ini dapat dilakukan dengan mengikuti pendidikan yang telah dipelopori oleh negara-negara maju seperti Belanda, Austria, Italia, dan Jerman. Pendidikan di sekolah ini dimulai pada tahun 1968 oleh seorang pemuda bernama Tyrannus Kinetislav yang bekerja di sebuah perusahaan di bawah pengawasan pemerintah Belanda yang bernama Bosch (Benefit), sedangkan pada tahun 1977, ia mulai mendirikan sekolah di Gerbang Porto.",
+      "words": 74,
+      "distinct3": 1.0
+    },
+    {
+      "lang": "id",
+      "prompt": "Sejarah pendidikan di Indonesia",
+      "mode": "sampel 2",
+      "text": "Sejarah pendidikan di Indonesia\nKredit pendidikan diawali dengan berbagai persyaratan pada masa lalu. Pada zaman Belanda, Sekolah Tinggi Pendidikan Swasta (SMA) sudah banyak dikenal masyarakat yang menduduki tingkat atas di luar negeri dan sekarang sudah mulai berafiliasi dengan sekolah swasta. Sesuai dengan peraturan pemerintah yang berlaku, maka sejak tahun 1971, Sekolah Swasta telah memiliki sekolah swasta dengan 2 cabang.",
+      "words": 59,
+      "distinct3": 1.0
+    },
+    {
+      "lang": "id",
+      "prompt": "Sejarah pendidikan di Indonesia",
+      "mode": "sampel 3",
+      "text": "Sejarah pendidikan di Indonesia sangat penting. Karena itu, pemerintah harus bersinergi dalam memberikan dukungan terhadap pengembangan ilmu pengetahuan di Indonesia yang ada di Indonesia. Tugas pemerintah yang pertama adalah sebagai guru untuk mempelajari ilmu pengetahuan di Indonesia, sedangkan sebagai guru negara yang kedua adalah seorang guru untuk mendapatkan pengetahuan tentang sejarah perkembangan zaman. Dalam hal ini, guru menjadi salah satu bagian penting dalam program Pendidikan Islam. Guru harus dapat mengelola dan merancang rencana pembangunan pendidikan di Indonesia yang kemudian akan berdampak pada peningkatan kualitas pendidikan di Indonesia. Dengan demikian, maka hal tersebut akan menentukan masa depan pendidikan di Indonesia.",
+      "words": 99,
+      "distinct3": 0.959
+    },
+    {
+      "lang": "id",
+      "prompt": "Kecerdasan buatan merupakan teknologi",
+      "mode": "greedy",
+      "text": "Kecerdasan buatan merupakan teknologi yang digunakan untuk menghasilkan produk-produk yang berkualitas. Teknologi ini juga digunakan untuk menghasilkan produk-produk yang berkualitas tinggi. Teknologi ini juga digunakan untuk menghasilkan produk-produk yang berkualitas tinggi. Teknologi ini juga digunakan untuk menghasilkan produk-produk yang berkualitas tinggi. Teknologi ini juga digunakan untuk menghasilkan produk-produk berkualitas tinggi. Teknologi ini juga digunakan untuk menghasilkan produk-produk berkualitas tinggi. Teknologi ini juga digunakan untuk menghasilkan produk-produk berkualitas tinggi. Teknologi ini juga digunakan untuk menghasilkan produk-produk berkualitas tinggi. Teknologi ini juga digunakan untuk menghasilkan produk-produk berkualitas tinggi. Teknologi ini juga digunakan untuk menghasilkan produk-produk berkualitas tinggi",
+      "words": 95,
+      "distinct3": 0.226
+    },
+    {
+      "lang": "id",
+      "prompt": "Kecerdasan buatan merupakan teknologi",
+      "mode": "sampel 1",
+      "text": "Kecerdasan buatan merupakan teknologi yang harus dimiliki oleh semua pihak, baik itu yang berwujud manusia atau pun para pahlawan. Dalam kehidupan sehari-hari kita bisa belajar untuk membuat karya yang bermanfaat, yaitu dengan menjadi seorang pahlawan sejati. Dalam dunia bisnis, kita memiliki konsep yang lebih luas dan beragam, dimana kita akan membutuhkan sosok yang bisa menjadi pribadi yang kuat dan dapat bekerja dengan maksimal. Dari sinilah kita bisa menentukan apakah kita sebagai orang kaya atau bahkan yang sudah sukses menjadi pebisnis, karena setiap orang pasti memiliki kesabaran dalam bidang tersebut. Tidak hanya itu, kita juga perlu membangun mental kuat, sehingga akan menjadikan diri",
+      "words": 102,
+      "distinct3": 1.0
+    },
+    {
+      "lang": "id",
+      "prompt": "Kecerdasan buatan merupakan teknologi",
+      "mode": "sampel 2",
+      "text": "Kecerdasan buatan merupakan teknologi yang berkembang, baik dari segi ekonomi maupun aspek sosial masyarakat.",
+      "words": 14,
+      "distinct3": 1.0
+    },
+    {
+      "lang": "id",
+      "prompt": "Kecerdasan buatan merupakan teknologi",
+      "mode": "sampel 3",
+      "text": "Kecerdasan buatan merupakan teknologi yang paling sering dipakai dalam dunia komunikasi. Dalam dunia pendidikan, komputer disebut \"coder\". Coder adalah perangkat lunak komputer yang digunakan untuk berkomunikasi secara otomatis.\n- Kabel-C: Jenis Coder yang Tepat\nDalam dunia pendidikan, komputer dikenal dengan istilah coder yang sering dipakai untuk berkomunikasi secara otomatis. Pada komputer biasa dikenal dengan nama Coder.\nSistem komputer menggunakan berbagai macam sistem komputer seperti Coder, Coder, Level, Mode dan lain sebagainya. Dengan cara ini komputer tidak hanya dapat terhubung ke komputer, namun juga dapat mengirim pesan",
+      "words": 86,
+      "distinct3": 0.952
+    },
+    {
+      "lang": "id",
+      "prompt": "Dalam kehidupan sehari-hari, manusia",
+      "mode": "greedy",
+      "text": "Dalam kehidupan sehari-hari, manusia dapat hidup dengan cara yang sama.\n- Kurang tidur\nKurang tidur dapat menyebabkan gangguan tidur.\n- Kurang tidur dapat menyebabkan gangguan tidur.\n- Kurang tidur dapat menyebabkan gangguan tidur.\n- Kurang tidur dapat menyebabkan gangguan tidur.\n- Kurang tidur dapat menyebabkan gangguan tidur.\n- Kurang tidur dapat menyebabkan gangguan tidur.\n- Kurang tidur dapat menyebabkan gangguan tidur.\n- Kurang tidur dapat menyebabkan gangguan tidur.\n- Kurang tidur dapat menyebabkan gangguan tidur.\n- Kurang tidur dapat menyebabkan gangguan tidur.\n- Kurang tidur dapat menyebabkan gangguan tidur",
+      "words": 89,
+      "distinct3": 0.23
+    },
+    {
+      "lang": "id",
+      "prompt": "Dalam kehidupan sehari-hari, manusia",
+      "mode": "sampel 1",
+      "text": "Dalam kehidupan sehari-hari, manusia dan hewan adalah mereka yang paling banyak bergerak. Setiap orang memiliki perbedaan dan kekurangan masing-masing. Dan apa pun yang terjadi pada setiap hari, itu akan membuat Anda bahagia. Ketakutan tentang apa yang bisa dilakukan seseorang. Apa yang bisa dilakukan seseorang untuk menjadi sukses dalam waktu singkat? Ada satu hal yang dapat dilakukan, tetapi tidak ada yang lebih buruk dari itu. Anda dapat melakukan beberapa hal berikut: Berpakaian. Bentuk tubuh. Ini berarti Anda tidak perlu lagi merasa terbebani. Kulit. Kulit. Kulit. Rambut. Mulailah. Jika Anda tidak punya cukup waktu",
+      "words": 92,
+      "distinct3": 0.978
+    },
+    {
+      "lang": "id",
+      "prompt": "Dalam kehidupan sehari-hari, manusia",
+      "mode": "sampel 2",
+      "text": "Dalam kehidupan sehari-hari, manusia bisa menjadi lebih baik jika dilihat dari sudut pandang kita sebagai manusia.",
+      "words": 16,
+      "distinct3": 1.0
+    },
+    {
+      "lang": "id",
+      "prompt": "Dalam kehidupan sehari-hari, manusia",
+      "mode": "sampel 3",
+      "text": "Dalam kehidupan sehari-hari, manusia membutuhkan makan dan minum. Mereka sangat bergantung kepada makanan yang digigit. Ketika kita memiliki keinginan untuk makan, kita perlu memahami bahwa kita dapat makan secara alami.\n- Kandungan vitamin D pada daging sapi yang tinggi akan meningkatkan produksi asam lemak dan mempercepat pertumbuhan dari tubuh.\n- Campuran buah dan sayur yang kaya akan mineral.\n- Kandungan vitamin D dalam daging babi.\n- Tambahan vitamin D untuk kesehatan tubuh.\n- Lemak mengandung alkohol dan asam folat.\n- Daging sapi juga dapat berfungsi sebagai penambah naf",
+      "words": 88,
+      "distinct3": 0.977
+    },
+    {
+      "lang": "en",
+      "prompt": "Artificial intelligence is a technology that",
+      "mode": "greedy",
+      "text": "Artificial intelligence is a technology that they are not available for their communication of their communication of their communication of their communication of their communication of their communication of their communication of their communication of their communication of their communication of their communication of their communication of their communication of their communication",
+      "words": 52,
+      "distinct3": 0.28
+    },
+    {
+      "lang": "en",
+      "prompt": "Artificial intelligence is a technology that",
+      "mode": "sampel 1",
+      "text": "Artificial intelligence is a technology that the rights of equipment, as analysis for example. This is a common in the first one of the future is to give our respectively when a little most important themselves and everyone addition to school. It is not available with this look at a latest news and declined someone. Author at a customers, the recommendations of",
+      "words": 62,
+      "distinct3": 1.0
+    },
+    {
+      "lang": "en",
+      "prompt": "Artificial intelligence is a technology that",
+      "mode": "sampel 2",
+      "text": "Artificial intelligence is a technology that the followers of the course of the thoughts of the most popularity. I've looking for your friends, but you're used from your writing and also be someone to give you with any other risks and other discipline.\nDear affiliate marketing.\nArtificial Intelligence, Leader and Human Resources (Removalidion) adalah organisasi pemasaran yang bertujuan untuk mengoptimalkan",
+      "words": 60,
+      "distinct3": 1.0
+    },
+    {
+      "lang": "en",
+      "prompt": "Artificial intelligence is a technology that",
+      "mode": "sampel 3",
+      "text": "Artificial intelligence is a technology that the exercants to analysis. It's how much in everyone, you may should look at the lost cost-back to the point of a most important part of the cost of the price. Investor dapat memperoleh informasi tentang harga aset dalam waktu singkat. Untuk mendapatkan informasi tentang harga aset dalam waktu singkat, Anda bisa membaca artikel kami di bawah ini.",
+      "words": 64,
+      "distinct3": 0.935
+    },
+    {
+      "lang": "en",
+      "prompt": "The history of computers began when",
+      "mode": "greedy",
+      "text": "The history of computers began when they are not available from the history of the history of the history of the history of the history of the history of the history of the history of the history of the history of the history of the history of the history of the history of the history of the history of the history of the history of the history of the history of the history of the history of the",
+      "words": 78,
+      "distinct3": 0.171
+    },
+    {
+      "lang": "en",
+      "prompt": "The history of computers began when",
+      "mode": "sampel 1",
+      "text": "The history of computers began when the rains for earth isn't want to be easy to be some of this features. Where weekly in the rains of city?\nFrains adalah ilmuwan dari Universitas Cambridge, Inggris yang mengemukakan bahwa mereka merupakan orang pertama yang melakukan riset tentang teknologi di bidang ilmu pengetahuan. Keterlibatan ilmuwan dalam penelitian ini dapat dibuktikan dengan penemuan-penemuan baru yang telah ditemukan pada tahun 1920-an. Ilmuwan yang berhasil menemukan pengetahuan terbaru ini adalah Galile",
+      "words": 76,
+      "distinct3": 1.0
+    },
+    {
+      "lang": "en",
+      "prompt": "The history of computers began when",
+      "mode": "sampel 2",
+      "text": "The history of computers began when their side of the certain two. Booking for available from the big cent in the page.\nThe history is anything is great to be available to their last-light, but what are to have a number of his currently. They are also not only as the fees. After the current price is the function of the Cryptocurrency and the history of the hist",
+      "words": 68,
+      "distinct3": 0.985
+    },
+    {
+      "lang": "en",
+      "prompt": "The history of computers began when",
+      "mode": "sampel 3",
+      "text": "The history of computers began when the site, avoiding right. It's houses in the best party you may be suitable. The consideration is what we'll not now. The history of the came from the courses and the resistance and the best way to make the favorum. The history of the came or realisation for everything increased with your best further. You are wrong by minds to w",
+      "words": 67,
+      "distinct3": 0.938
+    }
+  ]
+}
