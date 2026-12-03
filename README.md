@@ -15,6 +15,7 @@ Tempat saya nyimpan semua ide gila pas lagi gabut... ga gila juga sih lebih ke a
 ### Ohh ya, check out **TiniMind** & GabutOS , Transformer dekoder stengah stengah buatan saya sendiri(dan temen saya satu tapi dia ga guna sih) yang dibangun dari awal menggunakan PyTorch, dan low level shit 32 bit yang ku buat.
 
 nih linknya: https://github.com/Makluk-Gabut/TiniMind
+
 sekalian yang OS juga: https://github.com/Makluk-Gabut/OS/tree/x86-legacy-version
 
 Made with ❤️ by a 15-year-old developer.
