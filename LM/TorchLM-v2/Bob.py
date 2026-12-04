@@ -1,5 +1,5 @@
 """
-Bug Fix selama perjalanan:
+Bug Fix
   1. RoPE: angles di-repeat_interleave(2) agar cocok dengan rotasi pasangan (even, odd).
   2. Inisialisasi bobot: normal std 0.02 (+ skala residual), loss awal harus ~ln(vocab) ~ 9.01.
   3. LR schedule: linear warmup + cosine decay ke min_lr (fungsi murni dari step).
