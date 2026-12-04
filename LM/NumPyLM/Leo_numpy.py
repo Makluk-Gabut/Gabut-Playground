@@ -1,14 +1,4 @@
-"""Fresh-training NumPy implementation of the TorchLM Leo model.
-
-No PyTorch import or PyTorch checkpoint loading is used. The forward pass,
-backpropagation, AdamW update, RoPE, and sampling are implemented with NumPy.
-The Hugging Face `tokenizers` package is used to read/train the existing BPE
-JSON tokenizer.
-
-Example:
-  python Leo_numpy.py --data shakespeare.txt --tokenizer nanolm_bpe_2k.json \
-      --steps 12000 --checkpoint runs/leo_numpy_latest.npz
-"""
+"""Leo NumPy Edition: fresh NumPy training for a small decoder Transformer."""
 from __future__ import annotations
 
 import argparse
@@ -17,76 +7,89 @@ import json
 import math
 import time
 from pathlib import Path
-from typing import Any
 
 import numpy as np
 
 try:
     from tokenizers import Tokenizer, decoders, models, pre_tokenizers, trainers
-except ImportError:
-    raise SystemExit("Install dependencies with: python -m pip install -r requirements.txt")
+except ImportError as exc:
+    raise SystemExit("Install dependencies: python -m pip install -r requirements.txt") from exc
 
 
-DEFAULT_CONFIG = {"embed_dim": 128, "nhead": 4, "num_layers": 10,
-                  "ff_dim": 512, "max_len": 128, "dropout": 0.1}
+DEFAULT_CONFIG = {
+    "embed_dim": 128,
+    "nhead": 4,
+    "num_layers": 10,
+    "ff_dim": 512,
+    "max_len": 128,
+    "dropout": 0.1,
+}
 
 
-def softmax(x: np.ndarray, axis: int = -1) -> np.ndarray:
+def softmax(x, axis=-1):
     z = x - np.max(x, axis=axis, keepdims=True)
     e = np.exp(z)
     return e / np.sum(e, axis=axis, keepdims=True)
 
 
-def gelu(x: np.ndarray) -> np.ndarray:
+def gelu(x):
     c = math.sqrt(2.0 / math.pi)
     return 0.5 * x * (1.0 + np.tanh(c * (x + 0.044715 * x**3)))
 
 
-def gelu_backward(x: np.ndarray, grad: np.ndarray) -> np.ndarray:
+def gelu_grad(x, grad):
     c = math.sqrt(2.0 / math.pi)
     u = c * (x + 0.044715 * x**3)
     t = np.tanh(u)
-    derivative = 0.5 * (1.0 + t) + 0.5 * x * (1.0 - t**2) * c * (1.0 + 3.0 * 0.044715 * x**2)
+    du = c * (1.0 + 3.0 * 0.044715 * x**2)
+    derivative = 0.5 * (1.0 + t) + 0.5 * x * (1.0 - t**2) * du
     return grad * derivative
 
 
-def linear_backward(x: np.ndarray, w: np.ndarray, grad: np.ndarray):
-    return grad @ w.T, x.reshape(-1, x.shape[-1]).T @ grad.reshape(-1, grad.shape[-1]), grad.reshape(-1, grad.shape[-1]).sum(axis=0)
+def linear_backward(x, w, grad):
+    flat_grad = grad.reshape(-1, grad.shape[-1])
+    dx = flat_grad @ w.T
+    dw = x.reshape(-1, x.shape[-1]).T @ flat_grad
+    db = flat_grad.sum(axis=0)
+    return dx.reshape(*grad.shape[:-1], w.shape[0]), dw, db
 
 
-def layer_norm(x: np.ndarray, gamma: np.ndarray, beta: np.ndarray, eps: float = 1e-5):
+def layer_norm(x, gamma, beta, eps=1e-5):
     mean = x.mean(axis=-1, keepdims=True)
     centered = x - mean
-    inv = 1.0 / np.sqrt(np.mean(centered * centered, axis=-1, keepdims=True) + eps)
+    inv = 1.0 / np.sqrt(np.mean(centered**2, axis=-1, keepdims=True) + eps)
     xhat = centered * inv
     return xhat * gamma + beta, (xhat, inv, gamma)
 
 
-def layer_norm_backward(grad: np.ndarray, cache):
+def layer_norm_backward(grad, cache):
     xhat, inv, gamma = cache
     width = grad.shape[-1]
     axes = tuple(range(grad.ndim - 1))
     dgamma = np.sum(grad * xhat, axis=axes)
     dbeta = np.sum(grad, axis=axes)
     dxhat = grad * gamma
-    dx = (inv / width) * (width * dxhat - dxhat.sum(axis=-1, keepdims=True)
-                          - xhat * (dxhat * xhat).sum(axis=-1, keepdims=True))
+    dx = (inv / width) * (
+        width * dxhat
+        - dxhat.sum(axis=-1, keepdims=True)
+        - xhat * (dxhat * xhat).sum(axis=-1, keepdims=True)
+    )
     return dx, dgamma, dbeta
 
 
-def rotate_pairs(x: np.ndarray) -> np.ndarray:
+def rotate_pairs(x):
     pair = x.reshape(*x.shape[:-1], x.shape[-1] // 2, 2)
     return np.stack((-pair[..., 1], pair[..., 0]), axis=-1).reshape(x.shape)
 
 
-def inverse_rotate_pairs(x: np.ndarray) -> np.ndarray:
+def inverse_rotate_pairs(x):
     pair = x.reshape(*x.shape[:-1], x.shape[-1] // 2, 2)
     return np.stack((pair[..., 1], -pair[..., 0]), axis=-1).reshape(x.shape)
 
 
-def rope_tables(seq_len: int, head_dim: int):
-    inv = 1.0 / (10000.0 ** (np.arange(0, head_dim, 2, dtype=np.float64) / head_dim))
-    half = np.arange(seq_len, dtype=np.float64)[:, None] * inv[None, :]
+def rope_tables(seq_len, head_dim):
+    inv_freq = 1.0 / (10000.0 ** (np.arange(0, head_dim, 2, dtype=np.float64) / head_dim))
+    half = np.arange(seq_len, dtype=np.float64)[:, None] * inv_freq[None, :]
     angles = np.concatenate((half, half), axis=-1)[None, None, :, :]
     return np.cos(angles), np.sin(angles)
 
@@ -96,181 +99,279 @@ def rope_apply(x, cos, sin):
 
 
 def rope_backward(grad, cos, sin):
+    # Inverse of y = x*cos + R(x)*sin is y*cos + R^-1(y)*sin.
+    # For the adjacent-pair convention used here, R(x) = [-x1, x0].
+    # R^-1(g) = [g1, -g0] = inverse_rotate_pairs(g).
     return grad * cos + inverse_rotate_pairs(grad) * sin
 
 
-def apply_dropout(x, p: float, training: bool, rng: np.random.Generator):
-    if not training or p <= 0:
+def apply_dropout(x, probability, training, rng):
+    if not training or probability <= 0:
         return x, None
-    keep = 1.0 - p
+    keep = 1.0 - probability
     mask = (rng.random(x.shape) < keep).astype(x.dtype) / keep
     return x * mask, mask
 
 
 class LeoNumpy:
-    def __init__(self, vocab_size: int, config: dict[str, Any], seed: int = 1337):
+    def __init__(self, vocab_size, config=None, seed=1337):
+        self.config = dict(DEFAULT_CONFIG if config is None else config)
         self.vocab_size = int(vocab_size)
-        self.config = dict(config)
-        self.d = int(config["embed_dim"])
-        self.heads = int(config["nhead"])
-        self.layers = int(config["num_layers"])
-        self.ff = int(config["ff_dim"])
-        self.max_len = int(config["max_len"])
-        self.dropout_p = float(config["dropout"])
-        if self.d % self.heads or (self.d // self.heads) % 2:
-            raise ValueError("embed_dim / nhead must be an even head dimension")
-        self.hd = self.d // self.heads
+        self.embed_dim = int(self.config["embed_dim"])
+        self.n_head = int(self.config["nhead"])
+        self.num_layers = int(self.config["num_layers"])
+        self.ff_dim = int(self.config["ff_dim"])
+        self.max_len = int(self.config["max_len"])
+        self.dropout = float(self.config["dropout"])
+        if self.embed_dim % self.n_head:
+            raise ValueError("embed_dim must be divisible by nhead")
+        self.head_dim = self.embed_dim // self.n_head
+        if self.head_dim % 2:
+            raise ValueError("head_dim must be even for RoPE")
         self.rng = np.random.default_rng(seed)
-        self.params: dict[str, np.ndarray] = {}
-        self._init_params()
+        self.params = {}
+        self._initialize(seed)
 
-    def _init_weight(self, name: str, fan_in: int, fan_out: int):
+    def _init_weight(self, name, fan_in, fan_out):
         limit = math.sqrt(6.0 / (fan_in + fan_out))
         self.params[name] = self.rng.uniform(-limit, limit, (fan_in, fan_out)).astype(np.float32)
 
-    def _init_params(self):
-        self.params["embedding"] = self.rng.normal(0, 0.02, (self.vocab_size, self.d)).astype(np.float32)
-        self.params["final_gamma"] = np.ones(self.d, dtype=np.float32)
-        self.params["final_beta"] = np.zeros(self.d, dtype=np.float32)
-        for i in range(self.layers):
+    def _initialize(self, seed):
+        del seed
+        self.params["embedding"] = self.rng.normal(0.0, 0.02, (self.vocab_size, self.embed_dim)).astype(np.float32)
+        self.params["final_gamma"] = np.ones(self.embed_dim, dtype=np.float32)
+        self.params["final_beta"] = np.zeros(self.embed_dim, dtype=np.float32)
+        for i in range(self.num_layers):
             p = f"blocks.{i}."
-            for name in ("ln1_gamma", "ln2_gamma"):
-                self.params[p + name] = np.ones(self.d, dtype=np.float32)
-            for name in ("ln1_beta", "ln2_beta"):
-                self.params[p + name] = np.zeros(self.d, dtype=np.float32)
-            self._init_weight(p + "qkv_w", self.d, 3 * self.d)
-            self.params[p + "qkv_b"] = np.zeros(3 * self.d, dtype=np.float32)
-            self._init_weight(p + "out_w", self.d, self.d)
-            self.params[p + "out_b"] = np.zeros(self.d, dtype=np.float32)
-            self._init_weight(p + "ff1_w", self.d, self.ff)
-            self.params[p + "ff1_b"] = np.zeros(self.ff, dtype=np.float32)
-            self._init_weight(p + "ff2_w", self.ff, self.d)
-            self.params[p + "ff2_b"] = np.zeros(self.d, dtype=np.float32)
+            self.params[p + "ln1_gamma"] = np.ones(self.embed_dim, dtype=np.float32)
+            self.params[p + "ln1_beta"] = np.zeros(self.embed_dim, dtype=np.float32)
+            self.params[p + "ln2_gamma"] = np.ones(self.embed_dim, dtype=np.float32)
+            self.params[p + "ln2_beta"] = np.zeros(self.embed_dim, dtype=np.float32)
+            self._init_weight(p + "qkv_w", self.embed_dim, 3 * self.embed_dim)
+            self.params[p + "qkv_b"] = np.zeros(3 * self.embed_dim, dtype=np.float32)
+            self._init_weight(p + "out_w", self.embed_dim, self.embed_dim)
+            self.params[p + "out_b"] = np.zeros(self.embed_dim, dtype=np.float32)
+            self._init_weight(p + "ff1_w", self.embed_dim, self.ff_dim)
+            self.params[p + "ff1_b"] = np.zeros(self.ff_dim, dtype=np.float32)
+            self._init_weight(p + "ff2_w", self.ff_dim, self.embed_dim)
+            self.params[p + "ff2_b"] = np.zeros(self.embed_dim, dtype=np.float32)
 
-    def _block(self, x, index: int, training: bool):
+    def _block(self, x, index, training):
         p = f"blocks.{index}."
-        n1, n1c = layer_norm(x, self.params[p + "ln1_gamma"], self.params[p + "ln1_beta"])
-        b, t, _ = n1.shape
+        n1, n1_cache = layer_norm(x, self.params[p + "ln1_gamma"], self.params[p + "ln1_beta"])
+        batch, seq, _ = n1.shape
+
         qkv = n1 @ self.params[p + "qkv_w"] + self.params[p + "qkv_b"]
-        qkv = qkv.reshape(b, t, 3, self.heads, self.hd).transpose(2, 0, 3, 1, 4)
+        qkv = qkv.reshape(batch, seq, 3, self.n_head, self.head_dim)
+        qkv = qkv.transpose(2, 0, 3, 1, 4)
         q, k, v = qkv[0], qkv[1], qkv[2]
-        cos, sin = rope_tables(t, self.hd)
+
+        cos, sin = rope_tables(seq, self.head_dim)
         qr, kr = rope_apply(q, cos, sin), rope_apply(k, cos, sin)
-        scores = qr @ kr.transpose(0, 1, 3, 2) / math.sqrt(self.hd)
-        scores = np.where(np.triu(np.ones((t, t), dtype=bool), 1)[None, None], -1e30, scores)
-        probs = softmax(scores)
+        scores = (qr @ kr.transpose(0, 1, 3, 2)) / math.sqrt(self.head_dim)
+        causal = np.triu(np.ones((seq, seq), dtype=bool), k=1)
+        scores = np.where(causal[None, None, :, :], -1e30, scores)
+        probs = softmax(scores, axis=-1)
         context = probs @ v
-        merged = context.transpose(0, 2, 1, 3).reshape(b, t, self.d)
+
+        merged = context.transpose(0, 2, 1, 3).reshape(batch, seq, self.embed_dim)
         attn_pre = merged @ self.params[p + "out_w"] + self.params[p + "out_b"]
-        attn, attn_mask = apply_dropout(attn_pre, self.dropout_p, training, self.rng)
+        attn, attn_mask = apply_dropout(attn_pre, self.dropout, training, self.rng)
         residual = x + attn
-        n2, n2c = layer_norm(residual, self.params[p + "ln2_gamma"], self.params[p + "ln2_beta"])
+
+        n2, n2_cache = layer_norm(residual, self.params[p + "ln2_gamma"], self.params[p + "ln2_beta"])
         ff_pre = n2 @ self.params[p + "ff1_w"] + self.params[p + "ff1_b"]
         ff_act = gelu(ff_pre)
         ff_pre2 = ff_act @ self.params[p + "ff2_w"] + self.params[p + "ff2_b"]
-        ff, ff_mask = apply_dropout(ff_pre2, self.dropout_p, training, self.rng)
-        cache = (n1, n1c, n1, cos, sin, probs, context, merged, attn_mask,
-                 residual, n2, n2c, ff_pre, ff_act, ff_mask, v)
-        return residual + ff, cache
+        ff_out, ff_mask = apply_dropout(ff_pre2, self.dropout, training, self.rng)
 
-    def forward(self, token_ids: np.ndarray, training: bool = False, return_cache: bool = False):
+        cache = (n1, n1_cache, q, k, v, qr, kr, cos, sin, probs,
+                 merged, attn_mask, n2, n2_cache, ff_pre, ff_act, ff_mask)
+        return residual + ff_out, cache
+
+    def forward(self, token_ids, training=False, return_cache=False):
         ids = np.asarray(token_ids, dtype=np.int64)
         if ids.ndim != 2 or ids.shape[1] > self.max_len:
-            raise ValueError(f"Input must be [batch, time] with time <= {self.max_len}")
+            raise ValueError("Input must be [batch, time] with time <= max_len")
+
         x = self.params["embedding"][ids]
         caches = []
-        for i in range(self.layers):
+        for i in range(self.num_layers):
             x, cache = self._block(x, i, training)
             if return_cache:
                 caches.append(cache)
+
         final, final_cache = layer_norm(x, self.params["final_gamma"], self.params["final_beta"])
         logits = final @ self.params["embedding"].T
-        return (logits, (ids, caches, final_cache, final)) if return_cache else logits
+        if return_cache:
+            return logits, (ids, caches, final_cache, final)
+        return logits
 
-    def loss_and_backward(self, x: np.ndarray, targets: np.ndarray):
-        logits, (ids, caches, final_cache, final) = self.forward(x, True, True)
-        b, t, vsize = logits.shape
+    def loss_and_backward(self, token_ids, targets):
+        logits, (ids, caches, final_cache, final) = self.forward(token_ids, training=True, return_cache=True)
+        batch, seq, vocab = logits.shape
         target = targets.reshape(-1).astype(np.int64)
-        flat = logits.reshape(-1, vsize).astype(np.float64)
-        probs = softmax(flat)
+
+        flat_logits = logits.reshape(-1, vocab).astype(np.float64)
+        probs = softmax(flat_logits, axis=-1)
         loss = -np.log(np.maximum(probs[np.arange(target.size), target], 1e-30)).mean()
-        dlogits = probs
-        dlogits[np.arange(target.size), target] -= 1.0
-        dlogits = (dlogits / target.size).reshape(b, t, vsize).astype(np.float32)
-        grads = {k: np.zeros_like(v) for k, v in self.params.items()}
-        grads["embedding"] += dlogits.reshape(-1, vsize).T @ final.reshape(-1, self.d)
-        dx = dlogits @ self.params["embedding"]
+
+        d_logits = probs
+        d_logits[np.arange(target.size), target] -= 1.0
+        d_logits /= target.size
+        d_logits = d_logits.reshape(batch, seq, vocab).astype(np.float32)
+
+        grads = {name: np.zeros_like(value) for name, value in self.params.items()}
+
+        # Tied input/output embedding: output head and embedding receive the same gradient.
+        grads["embedding"] += d_logits.reshape(-1, vocab).T @ final.reshape(-1, self.embed_dim)
+        dx = d_logits @ self.params["embedding"]
         dx, grads["final_gamma"], grads["final_beta"] = layer_norm_backward(dx, final_cache)
-        for i in reversed(range(self.layers)):
-            (_, n1c, n1, cos, sin, probs_attn, _, merged, attn_mask,
-             _, n2, n2c, ff_pre, ff_act, ff_mask, v) = caches[i]
+
+        for i in reversed(range(self.num_layers)):
+            (n1, n1_cache, q, k, v, qr, kr, cos, sin, probs_attn,
+             merged, attn_mask, n2, n2_cache, ff_pre, ff_act, ff_mask) = caches[i]
+            del q, k
             p = f"blocks.{i}."
-            dff2 = dx if ff_mask is None else dx * ff_mask
-            dff_act, grads[p + "ff2_w"], grads[p + "ff2_b"] = linear_backward(ff_act, self.params[p + "ff2_w"], dff2)
-            dff_pre = gelu_backward(ff_pre, dff_act @ self.params[p + "ff2_w"].T)
-            dn2, grads[p + "ff1_w"], grads[p + "ff1_b"] = linear_backward(n2, self.params[p + "ff1_w"], dff_pre)
-            dres_ln, grads[p + "ln2_gamma"], grads[p + "ln2_beta"] = layer_norm_backward(dn2, n2c)
-            dresidual = dx + dres_ln
-            dattno = dresidual if attn_mask is None else dresidual * attn_mask
-            dmerged, grads[p + "out_w"], grads[p + "out_b"] = linear_backward(merged, self.params[p + "out_w"], dattno)
-            dcontext = dmerged.reshape(b, t, self.heads, self.hd).transpose(0, 2, 1, 3)
-            dp = dcontext @ v.transpose(0, 1, 3, 2)
-            dv = probs_attn.transpose(0, 1, 3, 2) @ dcontext
-            ds = probs_attn * (dp - np.sum(dp * probs_attn, axis=-1, keepdims=True)) / math.sqrt(self.hd)
-            kr = rope_apply(caches[i][2].reshape(b, t, self.heads, self.hd).transpose(0, 2, 1, 3), cos, sin) if False else None
-            _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, kr_val = (None,) * 16
-        np.add.at(grads["embedding"], ids.reshape(-1), dx.reshape(-1, self.d))
+
+            # SwiGLU MLP branch.
+            d_ff_out = dx if ff_mask is None else dx * ff_mask
+            d_ff_act, grads[p + "ff2_w"], grads[p + "ff2_b"] = linear_backward(
+                ff_act, self.params[p + "ff2_w"], d_ff_out
+            )
+            d_ff_pre = gelu_grad(ff_pre, d_ff_act)
+            d_n2, grads[p + "ff1_w"], grads[p + "ff1_b"] = linear_backward(
+                n2, self.params[p + "ff1_w"], d_ff_pre
+            )
+            d_residual_ln, grads[p + "ln2_gamma"], grads[p + "ln2_beta"] = layer_norm_backward(d_n2, n2_cache)
+            d_residual = dx + d_residual_ln
+
+            # Attention output branch.
+            d_attn = d_residual if attn_mask is None else d_residual * attn_mask
+            d_merged, grads[p + "out_w"], grads[p + "out_b"] = linear_backward(
+                merged, self.params[p + "out_w"], d_attn
+            )
+
+            d_context = d_merged.reshape(batch, seq, self.n_head, self.head_dim).transpose(0, 2, 1, 3)
+            d_probs = d_context @ v.transpose(0, 1, 3, 2)
+            d_v = probs_attn.transpose(0, 1, 3, 2) @ d_context
+            d_scores = probs_attn * (
+                d_probs - np.sum(d_probs * probs_attn, axis=-1, keepdims=True)
+            ) / math.sqrt(self.head_dim)
+
+            d_qr = d_scores @ kr
+            d_kr = d_scores.transpose(0, 1, 3, 2) @ qr
+            d_q = rope_backward(d_qr, cos, sin)
+            d_k = rope_backward(d_kr, cos, sin)
+
+            # Repack [B,H,T,D] back to [B,T,3,H,D] row layout.
+            dq = d_q.transpose(0, 2, 1, 3).reshape(batch, seq, self.embed_dim)
+            dk = d_k.transpose(0, 2, 1, 3).reshape(batch, seq, self.embed_dim)
+            dv = d_v.transpose(0, 2, 1, 3).reshape(batch, seq, self.embed_dim)
+            d_qkv = np.concatenate((dq, dk, dv), axis=-1)
+
+            d_n1, grads[p + "qkv_w"], grads[p + "qkv_b"] = linear_backward(
+                n1, self.params[p + "qkv_w"], d_qkv
+            )
+            d_attn_ln, grads[p + "ln1_gamma"], grads[p + "ln1_beta"] = layer_norm_backward(d_n1, n1_cache)
+
+            # Residual path plus attention branch, then continue toward earlier layers.
+            dx = d_residual + d_attn_ln
+
+        # Input embedding gradient from every token position.
+        np.add.at(grads["embedding"], ids.reshape(-1), dx.reshape(-1, self.embed_dim))
         return float(loss), grads
 
-    @staticmethod
-    def grad_norm(grads):
-        return math.sqrt(sum(float(np.sum(g.astype(np.float64) ** 2)) for g in grads.values()))
+    def save(self, path, optimizer, step, best_loss):
+        path = Path(path)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        metadata = {
+            "step": int(step),
+            "best_val_loss": float(best_loss),
+            "vocab_size": self.vocab_size,
+            "config": self.config,
+            "optimizer_step": int(optimizer.step_count),
+        }
+        payload = {"metadata": np.asarray(json.dumps(metadata))}
+        payload.update({"param::" + name: value for name, value in self.params.items()})
+        payload.update({"m::" + name: value for name, value in optimizer.m.items()})
+        payload.update({"v::" + name: value for name, value in optimizer.v.items()})
+        tmp = path.with_name(path.name + ".tmp.npz")
+        np.savez(tmp, **payload)
+        tmp.replace(path)
 
-    def generate(self, tokenizer: Tokenizer, prompt: str, max_new_tokens=200,
-                 temperature=0.8, top_k=40, seed=None):
-        if temperature <= 0 or max_new_tokens < 0:
-            raise ValueError("temperature must be positive and max_new_tokens non-negative")
+    def load(self, path, optimizer):
+        path = Path(path)
+        with np.load(path, allow_pickle=False) as data:
+            metadata = json.loads(str(data["metadata"].item()))
+            if metadata["vocab_size"] != self.vocab_size or metadata["config"] != self.config:
+                raise ValueError("Checkpoint configuration or tokenizer vocabulary mismatch")
+            for name, value in self.params.items():
+                key = "param::" + name
+                if key not in data:
+                    raise ValueError(f"Missing parameter in checkpoint: {name}")
+                value[...] = data[key]
+            for name in optimizer.m:
+                optimizer.m[name][...] = data["m::" + name]
+                optimizer.v[name][...] = data["v::" + name]
+            optimizer.step_count = int(metadata["optimizer_step"])
+        return int(metadata["step"]), float(metadata["best_val_loss"])
+
+    def generate(self, tokenizer, prompt, max_new_tokens=120, temperature=0.8, top_k=40, seed=None):
         rng = np.random.default_rng(seed)
         ids = tokenizer.encode(prompt).ids or [0]
         eos = tokenizer.token_to_id("<|eos|>")
         for _ in range(max_new_tokens):
-            x = np.asarray([ids[-self.max_len:]], dtype=np.int64)
-            scores = self.forward(x)[0, -1].astype(np.float64) / temperature
+            context = np.asarray([ids[-self.max_len:]], dtype=np.int64)
+            scores = self.forward(context)[0, -1].astype(np.float64) / temperature
             if top_k > 0:
                 k = min(top_k, scores.size)
-                scores[scores < np.partition(scores, -k)[-k]] = -np.inf
-            ids.append(int(rng.choice(scores.size, p=softmax(scores))))
-            if eos is not None and ids[-1] == eos:
+                threshold = np.partition(scores, -k)[-k]
+                scores[scores < threshold] = -np.inf
+            next_id = int(rng.choice(scores.size, p=softmax(scores)))
+            ids.append(next_id)
+            if eos is not None and next_id == eos:
                 break
         return tokenizer.decode(ids, skip_special_tokens=True)
 
 
 class AdamW:
-    def __init__(self, params, lr, weight_decay, beta1=0.9, beta2=0.999, eps=1e-8):
-        self.params, self.lr, self.weight_decay = params, lr, weight_decay
-        self.beta1, self.beta2, self.eps, self.step_count = beta1, beta2, eps, 0
-        self.m = {k: np.zeros_like(v) for k, v in params.items()}
-        self.v = {k: np.zeros_like(v) for k, v in params.items()}
+    def __init__(self, params, learning_rate, weight_decay, beta1=0.9, beta2=0.999, eps=1e-8):
+        self.params = params
+        self.learning_rate = learning_rate
+        self.weight_decay = weight_decay
+        self.beta1 = beta1
+        self.beta2 = beta2
+        self.eps = eps
+        self.step_count = 0
+        self.m = {name: np.zeros_like(value) for name, value in params.items()}
+        self.v = {name: np.zeros_like(value) for name, value in params.items()}
 
     def step(self, grads):
         self.step_count += 1
-        c1, c2 = 1 - self.beta1**self.step_count, 1 - self.beta2**self.step_count
-        for k, p in self.params.items():
-            g = grads[k]
-            self.m[k] = self.beta1 * self.m[k] + (1 - self.beta1) * g
-            self.v[k] = self.beta2 * self.v[k] + (1 - self.beta2) * g * g
-            p *= 1.0 - self.lr * self.weight_decay
-            p -= self.lr * (self.m[k] / c1) / (np.sqrt(self.v[k] / c2) + self.eps)
+        c1 = 1.0 - self.beta1**self.step_count
+        c2 = 1.0 - self.beta2**self.step_count
+        for name, param in self.params.items():
+            grad = grads[name]
+            self.m[name] = self.beta1 * self.m[name] + (1.0 - self.beta1) * grad
+            self.v[name] = self.beta2 * self.v[name] + (1.0 - self.beta2) * grad * grad
+            if param.ndim >= 2:
+                param *= 1.0 - self.learning_rate * self.weight_decay
+            param -= self.learning_rate * (self.m[name] / c1) / (np.sqrt(self.v[name] / c2) + self.eps)
 
 
-def train_tokenizer(text: str, path: Path, vocab_size: int):
+def train_tokenizer(text, path, vocab_size):
     if vocab_size < 300:
         raise ValueError("vocab-size must be at least 300")
     tok = Tokenizer(models.BPE(unk_token="[UNK]", byte_fallback=True))
     tok.pre_tokenizer = pre_tokenizers.ByteLevel(add_prefix_space=False)
     tok.decoder = decoders.Sequence([decoders.ByteFallback(), decoders.ByteLevel()])
-    trainer = trainers.BpeTrainer(vocab_size=vocab_size, min_frequency=2,
-        initial_alphabet=pre_tokenizers.ByteLevel.alphabet(), special_tokens=["[UNK]", "<|eos|>"])
+    trainer = trainers.BpeTrainer(
+        vocab_size=vocab_size,
+        min_frequency=2,
+        initial_alphabet=pre_tokenizers.ByteLevel.alphabet(),
+        special_tokens=["[UNK]", "<|eos|>"],
+    )
     tok.train_from_iterator([text], trainer=trainer)
     path.parent.mkdir(parents=True, exist_ok=True)
     tok.save(str(path))
@@ -279,92 +380,115 @@ def train_tokenizer(text: str, path: Path, vocab_size: int):
 
 def get_batch(data, batch_size, block_size, rng):
     starts = rng.integers(0, len(data) - block_size - 1, size=batch_size)
-    ix = starts[:, None] + np.arange(block_size + 1)[None, :]
-    batch = data[ix]
+    indexes = starts[:, None] + np.arange(block_size + 1)[None, :]
+    batch = data[indexes]
     return batch[:, :-1], batch[:, 1:]
 
 
-def evaluate(model, train_data, val_data, batch_size, block_size, n_batches, rng):
-    result = []
-    for data in (train_data, val_data):
-        losses = []
-        for _ in range(n_batches):
-            x, y = get_batch(data, batch_size, block_size, rng)
-            logits = model.forward(x).reshape(-1, model.vocab_size).astype(np.float64)
-            p = softmax(logits)
-            target = y.reshape(-1)
-            losses.append(float(-np.log(np.maximum(p[np.arange(target.size), target], 1e-30)).mean()))
-        result.append(float(np.mean(losses)))
-    return result
+def evaluate(model, data, batch_size, block_size, batches, rng):
+    losses = []
+    for _ in range(batches):
+        x, y = get_batch(data, batch_size, block_size, rng)
+        logits = model.forward(x).reshape(-1, model.vocab_size).astype(np.float64)
+        probs = softmax(logits, axis=-1)
+        target = y.reshape(-1)
+        losses.append(float(-np.log(np.maximum(probs[np.arange(target.size), target], 1e-30)).mean()))
+    return float(np.mean(losses))
+
+
+def grad_norm(grads):
+    return math.sqrt(sum(float(np.sum(value.astype(np.float64) ** 2)) for value in grads.values()))
 
 
 def main():
-    p = argparse.ArgumentParser(description="Train Leo from scratch using NumPy.")
-    p.add_argument("--data", type=Path, required=True)
-    p.add_argument("--tokenizer", type=Path, default=Path("nanolm_bpe_2k.json"))
-    p.add_argument("--vocab-size", type=int, default=2000)
-    p.add_argument("--prepare-tokenizer", action="store_true")
-    p.add_argument("--steps", type=int, default=12000)
-    p.add_argument("--batch-size", type=int, default=8)
-    p.add_argument("--block-size", type=int, default=128)
-    p.add_argument("--eval-interval", type=int, default=250)
-    p.add_argument("--eval-batches", type=int, default=5)
-    p.add_argument("--learning-rate", type=float, default=3e-4)
-    p.add_argument("--weight-decay", type=float, default=0.1)
-    p.add_argument("--checkpoint", type=Path, default=Path("runs/leo_numpy_latest.npz"))
-    p.add_argument("--best-checkpoint", type=Path, default=Path("runs/leo_numpy_best.npz"))
-    p.add_argument("--resume", type=Path)
-    p.add_argument("--prompt", default="To be, or not to be:")
-    p.add_argument("--generate", type=int, default=120)
-    p.add_argument("--temperature", type=float, default=0.8)
-    p.add_argument("--top-k", type=int, default=40)
-    p.add_argument("--seed", type=int, default=1337)
-    p.add_argument("--log-csv", type=Path, default=Path("runs/leo_numpy_training.csv"))
-    args = p.parse_args()
+    parser = argparse.ArgumentParser(description="Train Leo from scratch using NumPy")
+    parser.add_argument("--data", type=Path, required=True)
+    parser.add_argument("--tokenizer", type=Path, default=Path("nanolm_bpe_2k.json"))
+    parser.add_argument("--prepare-tokenizer", action="store_true")
+    parser.add_argument("--vocab-size", type=int, default=2000)
+    parser.add_argument("--steps", type=int, default=12000)
+    parser.add_argument("--batch-size", type=int, default=8)
+    parser.add_argument("--block-size", type=int, default=128)
+    parser.add_argument("--eval-interval", type=int, default=250)
+    parser.add_argument("--eval-batches", type=int, default=5)
+    parser.add_argument("--learning-rate", type=float, default=3e-4)
+    parser.add_argument("--weight-decay", type=float, default=0.1)
+    parser.add_argument("--output-dir", type=Path, default=Path("runs"))
+    parser.add_argument("--resume", type=Path)
+    parser.add_argument("--seed", type=int, default=1337)
+    args = parser.parse_args()
+
     text = args.data.read_text(encoding="utf-8")
     if args.prepare_tokenizer:
         tok = train_tokenizer(text, args.tokenizer, args.vocab_size)
-        print(f"Tokenizer saved to {args.tokenizer} (vocabulary {tok.get_vocab_size():,})")
+        print(f"Tokenizer saved: {args.tokenizer} | vocab={tok.get_vocab_size():,}")
         return
+
     if not args.tokenizer.is_file():
-        p.error(f"Tokenizer not found: {args.tokenizer}; use --prepare-tokenizer")
+        parser.error(f"Tokenizer not found: {args.tokenizer}; use --prepare-tokenizer")
+
     tok = Tokenizer.from_file(str(args.tokenizer))
     ids = np.asarray(tok.encode(text).ids, dtype=np.int32)
     eos = tok.token_to_id("<|eos|>")
     if eos is not None:
         ids = np.append(ids, eos)
     if len(ids) <= args.block_size + 1:
-        p.error("Corpus is too short for block-size")
+        parser.error("Corpus too short for block-size")
+
     split = int(0.9 * len(ids))
     train, val = ids[:split], ids[split:]
     if len(val) <= args.block_size + 1:
-        p.error("Validation split is too short for block-size")
+        parser.error("Validation split too short for block-size")
+
     config = dict(DEFAULT_CONFIG, max_len=args.block_size)
     model = LeoNumpy(tok.get_vocab_size(), config, args.seed)
     optimizer = AdamW(model.params, args.learning_rate, args.weight_decay)
-    rng = np.random.default_rng(args.seed)
-    start, best = 0, float("inf")
-    args.log_csv.parent.mkdir(parents=True, exist_ok=True)
-    with args.log_csv.open("w", newline="", encoding="utf-8") as f:
-        writer = csv.writer(f)
-        writer.writerow(["step", "train_loss", "val_loss", "val_perplexity", "grad_norm", "elapsed_seconds"])
-        t0 = time.time()
+
+    start, best_loss = 0, float("inf")
+    if args.resume:
+        start, best_loss = model.load(args.resume, optimizer)
+
+    rng = np.random.default_rng(args.seed + start)
+    args.output_dir.mkdir(parents=True, exist_ok=True)
+    log_path = args.output_dir / "leo_numpy_training.csv"
+    write_header = not log_path.exists() or start == 0
+
+    with log_path.open("w" if write_header else "a", newline="", encoding="utf-8") as log:
+        writer = csv.writer(log)
+        if write_header:
+            writer.writerow(["step", "train_loss", "val_loss", "val_perplexity", "grad_norm", "elapsed_seconds"])
+        started = time.time()
         print(f"NumPy CPU | tokens={len(ids):,} | vocab={tok.get_vocab_size():,}")
-        for step in range(1, args.steps + 1):
+
+        for step in range(start + 1, args.steps + 1):
             x, y = get_batch(train, args.batch_size, args.block_size, rng)
-            loss, grads = model.loss_and_backward(x, y)
-            norm = LeoNumpy.grad_norm(grads)
+            _, grads = model.loss_and_backward(x, y)
+
+            norm = grad_norm(grads)
             if norm > 1.0:
-                for g in grads.values():
-                    g *= 1.0 / (norm + 1e-12)
+                scale = 1.0 / (norm + 1e-12)
+                for grad in grads.values():
+                    grad *= scale
+
             optimizer.step(grads)
+
             if step == 1 or step % args.eval_interval == 0 or step == args.steps:
-                train_loss, val_loss = evaluate(model, train, val, args.batch_size, args.block_size, args.eval_batches, rng)
-                elapsed = time.time() - t0
-                ppl = math.exp(min(val_loss, 20.0))
-                print(f"step {step}/{args.steps} | train {train_loss:.4f} | val {val_loss:.4f} | ppl {ppl:.2f} | grad {norm:.4f}")
-                writer.writerow([step, train_loss, val_loss, ppl, norm, elapsed])
-                f.flush()
+                train_loss = evaluate(model, train, args.batch_size, args.block_size, args.eval_batches, rng)
+                val_loss = evaluate(model, val, args.batch_size, args.block_size, args.eval_batches, rng)
+                elapsed = time.time() - started
+                perplexity = math.exp(min(val_loss, 20.0))
+                print(f"step {step}/{args.steps} | train={train_loss:.4f} | val={val_loss:.4f} | ppl={perplexity:.2f} | grad={norm:.3f}")
+                writer.writerow([step, train_loss, val_loss, perplexity, norm, elapsed])
+                log.flush()
+
+                if val_loss < best_loss:
+                    best_loss = val_loss
+                    model.save(args.output_dir / "leo_numpy_best.npz", optimizer, step, best_loss)
+
+            if step % 500 == 0:
+                model.save(args.output_dir / "leo_numpy_latest.npz", optimizer, step, best_loss)
+
+        model.save(args.output_dir / "leo_numpy_latest.npz", optimizer, args.steps, best_loss)
 
 
 if __name__ == "__main__":
