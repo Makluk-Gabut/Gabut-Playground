@@ -18,4 +18,4 @@ nih linknya: https://github.com/Makluk-Gabut/TiniMind
 
 sekalian yang OS juga: https://github.com/Makluk-Gabut/OS/tree/x86-legacy-version
 
-Made with ❤️ by a 15-year-old developer.
+Made with ❤️ by a **Gabut** developer.
