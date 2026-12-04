@@ -109,3 +109,7 @@ Semua pengaturan ada di `SiliconMindConfig` pada `Billy.py`. Yang paling sering 
 - **`vocab data != tokenizer`:** data dibuat dengan tokenizer lain. Jalankan ulang `prepare_data.py`.
 - **Grad norm tinggi (peringatan `[WARN]`):** turunkan `learning_rate` atau periksa kualitas data.
 - **Perbandingan antar-model:** gunakan BPB, bukan loss, karena loss bergantung pada ukuran vocab.
+
+## Catatan
+
+- Ini masih README sementtara jadi kemungkinan akan ada perubahan lagi kedepannya
