@@ -1,8 +1,5 @@
 """
 Tes 7 prompt (5 Indonesia + 2 Inggris) untuk TorchLM-v2 (Bob).
-
-Hasil dicetak dan disimpan ke <run-dir>/test_prompts_<checkpoint>_<waktu>.txt dan .json.
-Metrik "unik-3gram" = porsi trigram kata yang unik (1.00 = tanpa repetisi, makin kecil makin repetitif).
 """
 import argparse
 import importlib.util
