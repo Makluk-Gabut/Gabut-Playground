@@ -31,3 +31,5 @@ python colab_train.py --output-dir runs --steps 2 --batch-size 1 --eval-interval
 ```
 
 NumPy uses CPU. This is an educational implementation and can be significantly slower than PyTorch.
+
+#### This is only a temporary readme so more info will come out but it will probably take longer cus im working on TorchLM-v4 codes
