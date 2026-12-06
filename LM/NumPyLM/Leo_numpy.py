@@ -90,7 +90,7 @@ def inverse_rotate_pairs(x):
 def rope_tables(seq_len, head_dim):
     inv_freq = 1.0 / (10000.0 ** (np.arange(0, head_dim, 2, dtype=np.float64) / head_dim))
     half = np.arange(seq_len, dtype=np.float64)[:, None] * inv_freq[None, :]
-    angles = np.concatenate((half, half), axis=-1)[None, None, :, :]
+    angles = np.repeat(half, 2, axis=-1)[None, None, :, :]
     return np.cos(angles), np.sin(angles)
 
 
