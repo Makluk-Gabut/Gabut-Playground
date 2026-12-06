@@ -25,7 +25,7 @@ This is an experimental model. Its sentences can sound fluent, but its factual a
 | v1 | Leo | Trained on English-language Shakespeare |
 | v2 | Bob | Indonesian, approximately 20 million parameters; this project |
 | v3 | Planned | A larger model (approximately 50 million parameters) trained on more and cleaner data |
-| v4 | Planned | Not yet determined |
+| v4 | Planned | An even larger model (approximately 100 million parameters) planned to be trained with 4B tokens |
 
 ## Results
 
