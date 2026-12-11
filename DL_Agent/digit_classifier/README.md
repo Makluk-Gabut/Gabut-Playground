@@ -27,7 +27,7 @@ Hanya fitur dasar bahasa dan fungsi bawaan (`open`, `range`, `len`, `sum`, `prin
 ## Struktur proyek
 
 ```text
-MNIST_From_Scratch/
+digit_classifier/
 ├── main.py          # konfigurasi dan training (jalankan ini)
 ├── evaluate.py      # prediksi dan akurasi pada data testing
 ├── predict.py       # inference: tampilkan gambar, probabilitas, dan tebakan
@@ -84,8 +84,8 @@ Jalankan dari folder proyek, karena jalur dataset bersifat relatif (`data/...`).
 from google.colab import drive
 drive.mount('/content/drive')
 
-!cp -r /content/drive/MyDrive/MNIST_From_Scratch /content/MNIST_From_Scratch
-%cd /content/MNIST_From_Scratch
+!cp -r /content/drive/MyDrive/digit_classifier /content/digit_classifier
+%cd /content/digit_classifier
 # unduh dataset ke data/ seperti di atas, lalu:
 !python -u main.py
 ```
