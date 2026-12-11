@@ -6,7 +6,7 @@ Tempat saya nyimpan semua ide gila pas lagi gabut... ga gila juga sih lebih ke a
 
 - Experiment AI setengah jadi
 - Proyek random & dangerous
-- Game yang kubuat kalau lagi ga ada internet buat main 
+- Game yang kubuat kalau lagi gabut
 - Belajar OS, low-level, dll
 - Hal-hal yang mungkin suatu hari jadi proyek serius
 
