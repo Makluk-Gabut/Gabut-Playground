@@ -10,7 +10,7 @@ URL = "https://www.gutenberg.org/cache/epub/100/pg100.txt"
 
 def download(url, destination):
     destination.parent.mkdir(parents=True, exist_ok=True)
-    request = urllib.request.Request(url, headers={"User-Agent": "NumPyLM/1.0"})
+    request = urllib.request.Request(url, headers={"User-Agent": "GabutGPT-Special/1.0"})
     with urllib.request.urlopen(request, timeout=90) as response:
         text = response.read().decode("utf-8-sig", errors="replace")
 

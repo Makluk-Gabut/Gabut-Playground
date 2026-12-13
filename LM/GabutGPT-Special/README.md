@@ -1,6 +1,6 @@
-# NumPyLM — Leo, a Transformer language model in pure NumPy
+# GabutGPT-Special — Leo, a Transformer language model in pure NumPy
 
-NumPyLM is a small, decoder-only Transformer language model whose model, backpropagation, and optimizer are all written by hand in NumPy (the `tokenizers` library is used only for the BPE tokenizer). It is a proof of concept and a learning project: it shows that a compact model can learn surface-level patterns from a text corpus (in the experiments here, Shakespeare), including spelling, speaker labels, and dialogue formatting. It is not intended to produce reliable or consistently coherent prose.
+GabutGPT-Special is a small, decoder-only Transformer language model whose model, backpropagation, and optimizer are all written by hand in NumPy (the `tokenizers` library is used only for the BPE tokenizer). It is a proof of concept and a learning project: it shows that a compact model can learn surface-level patterns from a text corpus (in the experiments here, Shakespeare), including spelling, speaker labels, and dialogue formatting. It is not intended to produce reliable or consistently coherent prose.
 
 ## Project contents
 

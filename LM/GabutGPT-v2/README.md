@@ -1,6 +1,6 @@
-# TorchLM-v2 — Bob
+# GabutGPT-v2 — Bob
 
-Bob is a small Indonesian-language model with approximately 20 million parameters, trained from scratch with PyTorch. It is the second version in TorchLM, a personal project for learning how to build language models. The model is named Bob.
+Bob is a small Indonesian-language model with approximately 20 million parameters, trained from scratch with PyTorch. It is the second version in the GabutGPT series, a personal project for learning how to build language models. The model is named Bob.
 
 This is an experimental model. Its sentences can sound fluent, but its factual accuracy is poor. It is a base language model, not a chat or instruction-following model. Read the [Limitations](#limitations) section before using it.
 
@@ -18,7 +18,7 @@ This is an experimental model. Its sentences can sound fluent, but its factual a
 | Final validation loss | 3.287 |
 | Final validation perplexity | 26.77 |
 
-## TorchLM series
+## GabutGPT series
 
 | Version | Model | Description |
 |---|---|---|
@@ -78,7 +78,7 @@ A factual failure from sampling:
 
 The name and year were fabricated by the model.
 
-The complete training log is available as `TorchLM-v2_training_log.txt`. The prompt tests can be rerun with `test_prompts.py`; decoding strategies can be compared with `compare_decoding.py`.
+The complete training log is available as `GabutGPT-v2_training_log.txt`. The prompt tests can be rerun with `test_prompts.py`; decoding strategies can be compared with `compare_decoding.py`.
 
 ## Architecture and training configuration
 
@@ -126,11 +126,11 @@ Then download and clean the dataset:
 
 ```bash
 python download_hf_wikipedia.py \
-  --output /content/drive/MyDrive/TorchLM-v2/data/idwiki_raw.jsonl
+  --output /content/drive/MyDrive/GabutGPT-v2/data/idwiki_raw.jsonl
 
 python clean_wikipedia.py \
-  --input /content/drive/MyDrive/TorchLM-v2/data/idwiki_raw.jsonl \
-  --output /content/drive/MyDrive/TorchLM-v2/data/idwiki.jsonl
+  --input /content/drive/MyDrive/GabutGPT-v2/data/idwiki_raw.jsonl \
+  --output /content/drive/MyDrive/GabutGPT-v2/data/idwiki.jsonl
 ```
 
 Check the dataset card and the source snapshot’s license and attribution requirements before using or redistributing the data.
@@ -193,7 +193,7 @@ Run `python Bob.py --help` for all available options, including learning-rate, w
 ## Repository structure
 
 ```text
-TorchLM-v2/
+GabutGPT-v2/
 ├── Bob.py
 ├── Bob_monitor.py
 ├── README.md
@@ -204,7 +204,7 @@ TorchLM-v2/
 │   └── tokenizer.json
 └── runs/
     ├── training.csv
-    ├── TorchLM-v2_training_log.txt
+    ├── GabutGPT-v2_training_log.txt
     ├── test_prompts_bob_best_20261202_051729.json
     ├── sample.txt
     ├── loss_curve.png

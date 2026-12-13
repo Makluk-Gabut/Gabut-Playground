@@ -1,5 +1,5 @@
 """
-Bandingkan strategi decoding (greedy vs berbagai sampling) untuk TorchLM-v2 (Bob).
+Bandingkan strategi decoding (greedy vs berbagai sampling) untuk GabutGPT-v2 (Bob).
 
 Konsol hanya menampilkan tabel ringkasan; semua teks lengkap disimpan ke
 <run-dir>/compare_decoding_<checkpoint>_<waktu>.txt dan .json.

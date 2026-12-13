@@ -12,7 +12,7 @@ import mwparserfromhell
 import requests
 
 DUMP_URL = "https://dumps.wikimedia.org/idwiki/latest/idwiki-latest-pages-articles.xml.bz2"
-USER_AGENT = "TorchLM-v2-Bob/1.0 (educational corpus preparation)"
+USER_AGENT = "GabutGPT-v2-Bob/1.0 (educational corpus preparation)"
 
 
 def lname(tag):

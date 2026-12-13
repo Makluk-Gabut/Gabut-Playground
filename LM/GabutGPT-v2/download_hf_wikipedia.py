@@ -1,7 +1,7 @@
 """Stream an Indonesian Wikipedia Hugging Face dataset to Bob-compatible JSONL.
 
 Example (Google Colab):
-    python download_hf_wikipedia.py --output /content/drive/MyDrive/TorchLM-v2/data/idwiki_raw.jsonl
+    python download_hf_wikipedia.py --output /content/drive/MyDrive/GabutGPT-v2/data/idwiki_raw.jsonl
 """
 from __future__ import annotations
 

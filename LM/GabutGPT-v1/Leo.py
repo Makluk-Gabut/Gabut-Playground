@@ -1,10 +1,10 @@
 """Generic small Transformer LM with byte-level BPE, tied weights, and CUDA AMP.
 
 Tokenizer preparation only:
-    python torchlm.py --data corpus.txt --prepare-tokenizer --tokenizer tokenizer.json --vocab-size 2000
+    python Leo.py --data corpus.txt --prepare-tokenizer --tokenizer tokenizer.json --vocab-size 2000
 
 Training:
-    python torchlm.py --data corpus.txt --tokenizer tokenizer.json
+    python Leo.py --data corpus.txt --tokenizer tokenizer.json
 """
 from __future__ import annotations
 

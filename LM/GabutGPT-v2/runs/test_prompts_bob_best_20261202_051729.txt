@@ -1,4 +1,4 @@
-Checkpoint : /content/drive/MyDrive/TorchLM-v2/runs/bob_best.pt
+Checkpoint : /content/drive/MyDrive/GabutGPT-v2/runs/bob_best.pt
 Step       : 9300 | best_val_loss: 3.287159633636475
 Model      : 19,965,440 parameter | vocab 8195 | context 1024
 Sampling   : temperature 0.8 | top-k 40 | top-p 0.9 | repetition-penalty 1.1 | seed 1337 | 3 sampel/prompt

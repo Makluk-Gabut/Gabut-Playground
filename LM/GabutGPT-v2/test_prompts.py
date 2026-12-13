@@ -1,5 +1,5 @@
 """
-Tes 7 prompt (5 Indonesia + 2 Inggris) untuk TorchLM-v2 (Bob).
+Tes 7 prompt (5 Indonesia + 2 Inggris) untuk GabutGPT-v2 (Bob).
 """
 import argparse
 import importlib.util
@@ -21,7 +21,7 @@ PROMPTS = [
     ("en", "The history of computers began when"),
 ]
 
-DEFAULT_RUN_DIR = "/content/drive/MyDrive/TorchLM-v2/runs"
+DEFAULT_RUN_DIR = "/content/drive/MyDrive/GabutGPT-v2/runs"
 
 
 def here() -> Path:

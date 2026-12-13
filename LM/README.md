@@ -4,10 +4,10 @@ Selamat datang di bengkel kecil model bahasa!(kok kedengaran cringe banget sih) 
 
 ## Isi folder
 
-- [NumPyLM](NumPyLM/README.md)
-- [TorchLM](TorchLM/README.md)
-- [TorchLM-v2](TorchLM-v2/README.md)
-- [TorchLM-v3](TorchLM-v3/README.md)
+- [GabutGPT-Special](GabutGPT-Special/README.md)
+- [GabutGPT-v1](GabutGPT-v1/README.md)
+- [GabutGPT-v2](GabutGPT-v2/README.md)
+- [GabutGPT-v3](GabutGPT-v3/README.md)
 
 Setiap proyek punya cerita(sebenarnya ga sih), cara menjalankan, dan kebutuhan masing-masing. Cek README di foldernya sebelum mulai.
 

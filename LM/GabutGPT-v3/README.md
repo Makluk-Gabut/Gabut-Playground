@@ -1,4 +1,4 @@
-# Billy
+# GabutGPT-v3 — Billy
 
 Model bahasa GPT-style (~50M parameter) khusus **Bahasa Indonesia**, dilatih dari nol dengan PyTorch.
 

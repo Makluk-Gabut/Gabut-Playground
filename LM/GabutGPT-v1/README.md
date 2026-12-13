@@ -1,6 +1,6 @@
-# TorchLM — Shakespeare language-model experiment
+# GabutGPT-v1 — Shakespeare language-model experiment
 
-TorchLM is a small, decoder-only Transformer language model written in PyTorch. This project is a proof of concept: it demonstrates that a compact model can learn surface-level patterns from a Shakespeare text corpus, including Early Modern English spellings, speaker labels, and play-like dialogue formatting. It is not intended to produce reliable or consistently coherent prose.
+GabutGPT-v1 is a small, decoder-only Transformer language model written in PyTorch. This project is a proof of concept: it demonstrates that a compact model can learn surface-level patterns from a Shakespeare text corpus, including Early Modern English spellings, speaker labels, and play-like dialogue formatting. It is not intended to produce reliable or consistently coherent prose.
 
 ## Project contents
 
@@ -8,7 +8,7 @@ TorchLM is a small, decoder-only Transformer language model written in PyTorch. 
 - `nanolm_bpe_2k.json` — the trained byte-level BPE tokenizer used for the experiment.
 - `loss.csv` and `loss.png` — recorded training and validation loss.
 - `training_12000.log` — training log for the 12,000-step run.
-- `torchlm_inference_tuning.csv` — sample outputs from decoding-parameter experiments.
+- `gabutgpt_inference_tuning.csv` — sample outputs from decoding-parameter experiments.
 
 The training corpus and model checkpoint are not included. Supply the corpus yourself and keep it consistent with the tokenizer/checkpoint when reproducing inference.
 
@@ -35,7 +35,7 @@ pip install -r requirements.txt
 If you have the text corpus and want to train a tokenizer:
 
 ```bash
-python torchlm.py \\
+python Leo.py \\
   --data /path/to/shakespeare_corpus.txt \\
   --prepare-tokenizer \\
   --tokenizer nanolm_bpe_2k.json \\
@@ -47,7 +47,7 @@ The repository already includes `nanolm_bpe_2k.json` from the experiment, so you
 ## Train
 
 ```bash
-python torchlm.py \\
+python Leo.py \\
   --data /path/to/shakespeare_corpus.txt \\
   --tokenizer nanolm_bpe_2k.json \\
   --steps 12000 \\
@@ -58,14 +58,14 @@ python torchlm.py \\
   --best-checkpoint nanolm_2k_12000_best.pt
 ```
 
-The script splits the token stream into training and validation portions, evaluates periodically, and saves the best-validation and final checkpoints. On a CUDA GPU, automatic precision selection uses BF16 when supported, otherwise FP16. You can select `--device` and `--precision` explicitly; run `python torchlm.py --help` to see all options.
+The script splits the token stream into training and validation portions, evaluates periodically, and saves the best-validation and final checkpoints. On a CUDA GPU, automatic precision selection uses BF16 when supported, otherwise FP16. You can select `--device` and `--precision` explicitly; run `python Leo.py --help` to see all options.
 
 ## Generate text
 
 Training prints a generated sample at the end. You can change the prompt and decoding settings with the command-line options, for example:
 
 ```bash
-python torchlm.py \\
+python Leo.py \\
   --data /path/to/shakespeare_corpus.txt \\
   --tokenizer nanolm_bpe_2k.json \\
   --resume nanolm_2k_12000_best.pt \\

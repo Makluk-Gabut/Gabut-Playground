@@ -1,5 +1,5 @@
 {
-  "checkpoint": "/content/drive/MyDrive/TorchLM-v2/runs/bob_best.pt",
+  "checkpoint": "/content/drive/MyDrive/GabutGPT-v2/runs/bob_best.pt",
   "step": 9300,
   "settings": {
     "temperature": 0.8,
