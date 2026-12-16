@@ -1,64 +1,64 @@
 # GabutGPT-v3 (Billy)
 
-Model bahasa GPT-style (\~50M parameter) khusus **Bahasa Indonesia**, dilatih dari nol dengan PyTorch. "GabutGPT" adalah nama seri, "Billy" adalah nama kode model v3 ini (nama itu juga dipakai di kode dan nama checkpoint).
+A GPT-style language model (~50M parameters) trained specifically for **Indonesian**, built from scratch with PyTorch. "GabutGPT" is the series name, while "Billy" is the code name for this v3 model (the name is also used in the code and checkpoint filenames).
 
-## Ringkasan
+## Summary
 
-| Item | Nilai |
+| Item | Value |
 | :---- | :---- |
-| Parameter | \~50,1M (embedding 16384 x 640 ikut dihitung, weight tying) |
-| Vocab | 16.384 (byte-level BPE, termasuk token spesial) |
-| Konteks | 1024 token |
-| Data train | \~1,0 miliar token (1.000.414.403) |
-| Data val | 5.080.083 token (\~0,5% dokumen, dipisah per dokumen) |
-| Token per iterasi | 8 x 8 x 1024 \= 65.536 |
-| Target training | 15.259 iterasi (README lama) / `--max_iters 15300` (dipakai di notebook), \~1 epoch |
-| Kecepatan | rata-rata \~22 ribu token/detik di log (sekitar 12 jam untuk 1 miliar token) |
+| Parameters | ~50.1M (16384 x 640 embeddings included, weight tying) |
+| Vocabulary | 16,384 (byte-level BPE, including special tokens) |
+| Context | 1024 tokens |
+| Training data | ~1.0 billion tokens (1,000,414,403) |
+| Validation data | 5,080,083 tokens (~0.5% of documents, split by document) |
+| Tokens per iteration | 8 x 8 x 1024 = 65,536 |
+| Training target | 15,259 iterations (old README) / `--max_iters 15300` (used in the notebook), ~1 epoch |
+| Speed | Average ~22 thousand tokens/second in the logs (about 12 hours for 1 billion tokens) |
 
-## Arsitektur
+## Architecture
 
-- Decoder-only Transformer, 8 layer, `n_embd=640`, 10 head (`head_dim=64`), konteks 1024 token  
-- RoPE, SwiGLU (`ffn_hidden=1728`), RMSNorm, QK-Norm, weight tying  
-- Attention lewat `scaled_dot_product_attention` (Flash / mem-efficient dipilih otomatis oleh PyTorch)  
-- Tokenizer byte-level BPE, vocab 16384 (termasuk token spesial)  
-- Mixed precision: bf16 di GPU Ampere ke atas, fp16 \+ GradScaler di GPU lain (mis. T4)
+- Decoder-only Transformer, 8 layers, `n_embd=640`, 10 heads (`head_dim=64`), 1024-token context
+- RoPE, SwiGLU (`ffn_hidden=1728`), RMSNorm, QK-Norm, weight tying
+- Attention through `scaled_dot_product_attention` (Flash / memory-efficient mode selected automatically by PyTorch)
+- Byte-level BPE tokenizer, 16384 vocabulary (including special tokens)
+- Mixed precision: bf16 on Ampere and newer GPUs, fp16 + GradScaler on other GPUs (for example, T4)
 
-## Isi folder
+## Folder contents
 
-| File | Fungsi |
+| File | Purpose |
 | :---- | :---- |
-| `Billy.py` | Model, training, dan generasi teks |
-| `generate_billy.py` | Skrip generasi mandiri: hanya butuh checkpoint \+ tokenizer, tanpa data training |
-| `train_tokenizer.py` | Melatih tokenizer BPE 16k |
-| `prepare_data.py` | Tokenisasi data ke `train.bin` / `val.bin` |
-| `data_sources.py` | Pembaca data bersama (HuggingFace, file lokal), pembersihan teks, pembagian train/val |
-| `spam_check.py` | Mengukur persentase spam judi online di `train.bin` (hanya membaca file) |
-| `tokenizer.json` | Tokenizer hasil `train_tokenizer.py` |
-| `logs/` | `train_log.csv` dan `samples.txt` |
+| `Billy.py` | Model, training, and text generation |
+| `generate_billy.py` | Standalone generation script: only requires a checkpoint and tokenizer, without training data |
+| `train_tokenizer.py` | Trains a 16k BPE tokenizer |
+| `prepare_data.py` | Tokenizes data into `train.bin` / `val.bin` |
+| `data_sources.py` | Shared data reader (HuggingFace and local files), text cleaning, and train/validation splitting |
+| `spam_check.py` | Measures the percentage of online gambling spam in `train.bin` (read-only) |
+| `tokenizer.json` | Tokenizer produced by `train_tokenizer.py` |
+| `logs/` | `train_log.csv` and `samples.txt` |
 
-## Instalasi
+## Installation
 
 ```sh
 pip install torch tokenizers datasets
 ```
 
-`datasets` hanya dibutuhkan kalau data diambil dari HuggingFace.
+`datasets` is only required when data is loaded from HuggingFace.
 
-## Sumber data
+## Data sources
 
-Tiga sumber digabung secara round-robin (porsi dokumen sama per sumber):
+Three sources are combined in round-robin fashion (equal document proportions per source):
 
-- `hf:uonlp/CulturaX:id`  
-- `hf:HuggingFaceFW/fineweb-2:ind_Latn`  
+- `hf:uonlp/CulturaX:id`
+- `hf:HuggingFaceFW/fineweb-2:ind_Latn`
 - `hf:wikimedia/wikipedia:20231101.id`
 
-Selain `hf:...`, `--sources` juga menerima path lokal: folder, file `.txt`, `.jsonl`, atau `.jsonl.gz` (tiap baris JSON harus punya field `text`).
+In addition to `hf:...`, `--sources` also accepts local paths: directories, `.txt` files, `.jsonl` files, or `.jsonl.gz` files (each JSON line must contain a `text` field).
 
-Pembersihan otomatis: normalisasi Unicode NFC, rapikan baris kosong, buang dokumen \< 200 karakter (`--min_chars`) atau yang kurang dari 70% berisi huruf/spasi.
+Automatic cleaning: Unicode NFC normalization, empty-line cleanup, discarding documents under 200 characters (`--min_chars`) or containing less than 70% letters/spaces.
 
-## Langkah penggunaan
+## Usage steps
 
-### 1\. Latih tokenizer
+### 1. Train the tokenizer
 
 ```sh
 python train_tokenizer.py \
@@ -66,13 +66,13 @@ python train_tokenizer.py \
   --vocab_size 16384 --max_chars 300000000 --out tokenizer.json
 ```
 
-CulturaX bersifat gated: jalankan `hf auth login` (atau `huggingface-cli login` di versi lama) dan setujui ketentuannya di halaman dataset.
+CulturaX is gated: run `hf auth login` (or `huggingface-cli login` on older versions) and accept the dataset terms on the dataset page.
 
-Hasil tokenizer v3 (diuji pada 333 dokumen held-out): 4,63 karakter/token, 4,65 byte/token, 1,55 token/kata, round-trip gagal 0/200 dokumen. Token spesial: `<|pad|>`\=0, `<|eos|>`\=1, `<|user|>`\=2, `<|assistant|>`\=3, `<|system|>`\=4, `<|reserved0..2|>`\=5-7. Training tokenizer memakai sekitar 3,4 menit.
+Tokenizer v3 results (tested on 333 held-out documents): 4.63 characters/token, 4.65 bytes/token, 1.55 tokens/word, and 0/200 documents failed round-trip validation. Special tokens: `<|pad|>`=0, `<|eos|>`=1, `<|user|>`=2, `<|assistant|>`=3, `<|system|>`=4, `<|reserved0..2|>`=5-7. Tokenizer training took about 3.4 minutes.
 
-### 2\. Siapkan data
+### 2. Prepare the data
 
-> **Peringatan:** `prepare_data.py` membuka `train.bin` dan `val.bin` dengan mode tulis, jadi menjalankannya lagi di `--out_dir` yang sama **menimpa data lama** (file langsung dikosongkan di awal, bahkan sebelum data baru selesai diunduh). Kalau `data/` sudah berisi data yang bagus, jangan jalankan ulang tanpa menyalinnya dulu atau memakai `--out_dir` lain. Di Google Drive, versi lama masih bisa dipulihkan lewat Kelola versi (hanya sekitar 30 hari kalau tidak di-"Simpan selamanya").
+> **Warning:** `prepare_data.py` opens `train.bin` and `val.bin` in write mode, so running it again with the same `--out_dir` **overwrites the old data** (the files are cleared immediately, even before downloading the new data finishes). If `data/` already contains good data, do not rerun it without first making a copy or using a different `--out_dir`. In Google Drive, older versions can be restored through Manage versions (for approximately 30 days unless set to Keep forever).
 
 ```sh
 python prepare_data.py \
@@ -80,38 +80,38 @@ python prepare_data.py \
   --tokenizer tokenizer.json --out_dir data --max_tokens 1000000000
 ```
 
-Hasilnya:
+Result:
 
-- `data/train.bin` dan `data/val.bin` (`uint16`), setiap dokumen diakhiri token `<|eos|>`  
-- `data/meta.json` (jumlah token, vocab, `val_tokens_per_byte` \= 0,2169 untuk menghitung bits-per-byte)
+- `data/train.bin` and `data/val.bin` (`uint16`), with each document ending in the `<|eos|>` token
+- `data/meta.json` (token count, vocabulary size, `val_tokens_per_byte` = 0.2169 for calculating bits per byte)
 
-Pembagian train/val dilakukan per dokumen (hash), jadi val tidak bocor ke train.
+The train/validation split is performed per document (by hash), so the validation set does not leak into the training set.
 
-Opsi lain: `--val_permille` (default 5), `--max_docs_per_source`, `--min_chars` (default 200), `--dedup` (hapus duplikat persis, memakai RAM), `--batch_docs`.
+Other options: `--val_permille` (default 5), `--max_docs_per_source`, `--min_chars` (default 200), `--dedup` (remove exact duplicates, using RAM), `--batch_docs`.
 
-### 3\. Training
+### 3. Training
 
 ```sh
 python Billy.py --data_dir data --tokenizer tokenizer.json --max_iters 15300 --no_compile
 ```
 
-Training otomatis lanjut dari `billy_latest.pt` kalau file itu ada. Tekan Ctrl+C kapan saja; checkpoint terakhir akan disimpan. (trauma mau copy paste log terus trainingnya berhenti)
+Training automatically resumes from `billy_latest.pt` if it exists. Press Ctrl+C at any time; the latest checkpoint will be saved.
 
-Urutan data acak tanpa pengulangan dalam satu epoch dan murni fungsi dari nomor iterasi, jadi resume melanjutkan tepat dari posisi terakhir.
+Data is shuffled without replacement within one epoch and is determined purely by the iteration number, so resuming continues exactly from the last position.
 
-Opsi:
+Options:
 
-| Opsi | Keterangan |
+| Option | Description |
 | :---- | :---- |
-| `--data_dir` | Folder data (default `data`) |
-| `--tokenizer` | Path tokenizer (default `tokenizer.json`) |
-| `--max_iters` | Ganti jumlah iterasi |
-| `--no_compile` | Matikan `torch.compile` |
-| `--generate_only` | Hanya generate teks dari checkpoint (lihat langkah 4\) |
+| `--data_dir` | Data directory (default `data`) |
+| `--tokenizer` | Tokenizer path (default `tokenizer.json`) |
+| `--max_iters` | Change the number of iterations |
+| `--no_compile` | Disable `torch.compile` |
+| `--generate_only` | Generate text only from a checkpoint (see step 4) |
 
-### 4\. Generasi teks
+### 4. Text generation
 
-Tanpa data training (hanya butuh `tokenizer.json` dan checkpoint):
+Without training data (only `tokenizer.json` and a checkpoint are required):
 
 ```sh
 python generate_billy.py --prompt "Indonesia adalah"
@@ -119,116 +119,78 @@ python generate_billy.py --interactive --temperature 0.7
 python generate_billy.py --ckpt billy_latest.pt --max_new_tokens 300
 ```
 
-Atau lewat `Billy.py`:
+Or through `Billy.py`:
 
 ```sh
 python Billy.py --generate_only --prompt "Indonesia adalah" --temperature 0.8 --max_new_tokens 200
 ```
 
-Memakai `billy_best.pt` (val loss terendah); kalau tidak ada, memakai `billy_latest.pt`. Default sampling: temperature 0,8, top-k 50, top-p 0,9, repetition penalty 1,1, no-repeat 4-gram, KV cache.
+Uses `billy_best.pt` (lowest validation loss); if unavailable, uses `billy_latest.pt`. Default sampling: temperature 0.8, top-k 50, top-p 0.9, repetition penalty 1.1, no-repeat 4-gram, KV cache.
 
-### 5\. Cek spam judi di data
+### 5. Check gambling spam in the data
 
 ```sh
 python spam_check.py --data data/train.bin --tokenizer tokenizer.json
 ```
 
-Berguna karena data web Indonesia banyak berisi spam judi online (lihat catatan di bawah).
+This is useful because Indonesian web data contains a lot of online gambling spam (see the note below).
 
-## Output training
+## Training output
 
-| File | Isi |
+| File | Contents |
 | :---- | :---- |
-| `billy_best.pt` | Checkpoint dengan val loss terbaik (\~600 MB) |
-| `billy_latest.pt` | Checkpoint terakhir (dipakai untuk resume, \~600 MB) |
-| `logs/train_log.csv` | step, loss, val loss, BPB, LR, grad norm, token/detik |
-| `logs/samples.txt` | Contoh generasi otomatis tiap evaluasi (3 prompt) |
+| `billy_best.pt` | Checkpoint with the lowest validation loss (~600 MB) |
+| `billy_latest.pt` | Latest checkpoint (used for resume, ~600 MB) |
+| `logs/train_log.csv` | step, loss, validation loss, BPB, LR, gradient norm, tokens/second |
+| `logs/samples.txt` | Automatic generation examples for each evaluation (3 prompts) |
 
-## Hasil training
+## Training results
 
-Dari `logs/train_log.csv` (evaluasi tiap 250 iterasi, 40 batch). Loss dihitung per token; untuk membandingkan antar-model pakai BPB karena loss bergantung pada ukuran vocab.
+From `logs/train_log.csv` (evaluation every 250 iterations, 40 batches). Loss is calculated per token; use BPB when comparing models because loss depends on vocabulary size.
 
 | Step | Val loss | Val BPB |
 | :---- | :---- | :---- |
-| 0 | 9,823 | 3,074 |
-| 250 | 5,784 | 1,810 |
-| 1000 | 4,006 | 1,254 |
-| 2000 | 3,733 | 1,168 |
-| 4750 | 3,464 | 1,084 |
-| 12000 | 3,173 | 0,993 |
-| 13250 | 3,158 | 0,988 |
-| 14500 | 3,149 | 0,986 |
+| 0 | 9.823 | 3.074 |
+| 250 | 5.784 | 1.810 |
+| 1000 | 4.006 | 1.254 |
+| 2000 | 3.733 | 1.168 |
+| 4750 | 3.464 | 1.084 |
+| 12000 | 3.173 | 0.993 |
+| 13250 | 3.158 | 0.988 |
+| 14500 | 3.149 | 0.986 |
 
-- Checkpoint terbaik (`billy_best.pt`) dan terakhir (`billy_latest.pt`) sama-sama di **step 14.500**: val loss **3,149** (perplexity \~23,3), **0,986 BPB**. Nilai 14.500 diambil dari isi checkpoint, bukan dari CSV.  
-- Log CSV yang tersimpan tidak lengkap: hanya mencakup step 0 sampai 4.760 dan 11.520 sampai 13.320. Checkpoint terakhir tersimpan di step 14.500, belum sampai target 15.259/15.300 iterasi.  
-- Warmup 400 iterasi, learning rate puncak 5e-4 dengan cosine decay ke 10%. Grad norm turun dari \~4,8 di awal ke \~0,39 di akhir.
+- The best (`billy_best.pt`) and latest (`billy_latest.pt`) checkpoints are both at **step 14,500**: validation loss **3.149** (perplexity ~23.3), **0.986 BPB**. The 14,500 value comes from the checkpoint contents, not the CSV.
+- The saved CSV log is incomplete: it only covers steps 0 through 4,760 and 11,520 through 13,320. The latest checkpoint was saved at step 14,500, before reaching the 15,259/15,300-iteration target.
+- 400-iteration warmup, peak learning rate 5e-4 with cosine decay to 10%. Gradient norm dropped from ~4.8 at the beginning to ~0.39 at the end.
 
-## Konfigurasi
+## Configuration
 
-Semua pengaturan ada di `BillyConfig` pada `Billy.py`. Yang paling sering diubah:
+All settings are in `BillyConfig` in `Billy.py`. The settings commonly changed are:
 
-| Parameter | Default | Catatan |
+| Parameter | Default | Notes |
 | :---- | :---- | :---- |
-| `batch_size` | 8 | Turunkan kalau kena OOM misalnya 4 |
-| `grad_accum_steps` | 8 | Naikkan kalau `batch_size` diturunkan, supaya batch efektif tetap misalnya 16 |
-| `max_iters` | 15259 | 8 x 8 x 1024 \= 65.536 token per iterasi, jadi 15259 iterasi \= \~1 miliar token (walau ga persis sama) |
-| `learning_rate` | 5e-4 | Cosine decay ke 10%, warmup 400 iterasi |
-| `dropout` | 0.0 | Naikkan (mis. 0.1) hanya kalau datanya kecil |
-| `qk_norm` | True | Menstabilkan attention |
-| `eval_interval` | 250 | Evaluasi \+ sampel otomatis |
-| `save_interval` | 500 | Simpan `billy_latest.pt` |
+| `batch_size` | 8 | Reduce if OOM occurs, for example 4 |
+| `grad_accum_steps` | 8 | Increase when `batch_size` is reduced to keep the effective batch size, for example 16 |
+| `max_iters` | 15259 | 8 x 8 x 1024 = 65,536 tokens per iteration, so 15259 iterations = ~1 billion tokens (although not exactly) |
+| `learning_rate` | 5e-4 | Cosine decay to 10%, 400-iteration warmup |
+| `dropout` | 0.0 | Increase (for example, 0.1) only if the dataset is small |
+| `qk_norm` | True | Stabilizes attention |
+| `eval_interval` | 250 | Evaluation + automatic samples |
+| `save_interval` | 500 | Save `billy_latest.pt` |
 
-Troubleshooting
+## Troubleshooting
 
-- **OOM:** `batch_size` 4 dan `grad_accum_steps` 16\.  
-- **Error saat compile atau iterasi pertama sangat lambat:** jalankan dengan `--no_compile`. Kompilasi memang butuh waktu di iterasi awal.  
-- **`cannot mmap an empty file`:** `train.bin` atau `val.bin` berukuran 0 byte (data hilang/tertimpa). Jalankan ulang `prepare_data.py` atau pulihkan dari riwayat versi Drive.  
-- **`vocab data != tokenizer`:** data dibuat dengan tokenizer lain. Jalankan ulang `prepare_data.py`.  
-- **Grad norm tinggi (peringatan `[WARN]`):** turunkan `learning_rate` atau periksa kualitas data.  
-- **Perbandingan antar-model:** gunakan BPB, bukan loss, karena loss bergantung pada ukuran vocab.
+- **OOM:** Set `batch_size` to 4 and `grad_accum_steps` to 16.
+- **Error during compilation or the first iteration is very slow:** Run with `--no_compile`. Compilation can take time during the initial iterations.
+- **`cannot mmap an empty file`:** `train.bin` or `val.bin` is 0 bytes (data was lost or overwritten). Run `prepare_data.py` again or restore it from Google Drive version history.
+- **`vocab data != tokenizer`:** The data was created with a different tokenizer. Run `prepare_data.py` again.
+- **High gradient norm (`[WARN]` warning):** Reduce `learning_rate` or inspect data quality.
+- **Comparing models:** Use BPB instead of loss because loss depends on vocabulary size.
 
-## Catatan
+## Notes
 
-- Model ini kecil (50M) dan baru \~1 epoch, jadi teksnya lancar tapi sering ngarang fakta (halusinasi). Contoh: "Jakarta merupakan..." bisa berlanjut ke kota lain.  
-- Data web mentah mengandung spam judi online. Pada sampel step 12.000, prompt "Indonesia adalah" menghasilkan teks situs togel. Pakai `spam_check.py` dan pertimbangkan menyaring data sebelum training berikutnya.  
-- Kemungkinan di versi selanjutnya akan ada filter yang lebih ketat
+- The model is small (50M parameters) and only trained for ~1 epoch, so the text flows but frequently invents facts (hallucinations). For example, "Jakarta merupakan..." may continue to a different city.
+- Raw web data contains online gambling spam. At step 12,000, the prompt "Indonesia adalah" generated lottery gambling site text. Use `spam_check.py` and consider filtering the data before the next training run.
+- A future version may have a stricter filter.
 
-&nbsp;
-
-&nbsp;
-
-&nbsp;
-
-&nbsp;
-
-&nbsp;
-
-&nbsp;
-
-&nbsp;
-
-&nbsp;
-
-&nbsp;
-
-&nbsp;
-
-&nbsp;
-
-&nbsp;
-
-&nbsp;
-
-&nbsp;
-
-&nbsp;
-
-&nbsp;
-
-&nbsp;
-
-&nbsp;
-
-&nbsp;
-
-Gosh bro, banyak banget masalah di v3
+Gosh bro, v3 has way too many problems.
