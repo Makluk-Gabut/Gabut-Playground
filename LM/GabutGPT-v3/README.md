@@ -1,6 +1,6 @@
 # GabutGPT-v3 (Billy)
 
-A GPT-style language model (~50M parameters) trained specifically for **Indonesian**, built from scratch with PyTorch. "GabutGPT" is the series name, while "Billy" is the code name for this v3 model (the name is also used in the code and checkpoint filenames).
+A GPT-style language model (~50M parameters) trained specifically for **Indonesian**, built from scratch with PyTorch. 
 
 ## Summary
 
