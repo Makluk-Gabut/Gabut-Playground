@@ -21,7 +21,10 @@ except ImportError:
 
 
 # --- 0. CONFIGURATION & REPRODUCIBILITY ---
-def set_seed(seed=42):
+SEED = 42
+
+
+def set_seed(seed=SEED):
     random.seed(seed)
     np.random.seed(seed)
     torch.manual_seed(seed)
@@ -29,29 +32,29 @@ def set_seed(seed=42):
         torch.cuda.manual_seed_all(seed)
 
 
-set_seed(42)
+set_seed(SEED)
 
 
 @dataclass
-class SiliconMindConfig:
+class BillyConfig:
     # Model (~50.1M parameter dengan vocab 16384)
-    vocab_size: int = 16384          # di-override dari tokenizer saat runtime
+    vocab_size: int = 16384  # di-override dari tokenizer saat runtime
     block_size: int = 1024
     n_layer: int = 8
-    n_head: int = 10                 # head_dim = 640 / 10 = 64
+    n_head: int = 10  # head_dim = 640 / 10 = 64
     n_embd: int = 640
-    ffn_hidden: int = 1728           # ~ 8/3 * n_embd, kelipatan 64 (SwiGLU)
-    dropout: float = 0.0             # data besar & < 1 epoch -> tanpa dropout
+    ffn_hidden: int = 1728  # ~ 8/3 * n_embd, kelipatan 64 (SwiGLU)
+    dropout: float = 0.0  # data besar & < 1 epoch -> tanpa dropout
     qk_norm: bool = True
 
     # Training
-    batch_size: int = 8              # micro-batch
-    grad_accum_steps: int = 8        # 8 * 8 * 1024 = 65.536 token / iterasi
+    batch_size: int = 8  # micro-batch
+    grad_accum_steps: int = 8  # 8 * 8 * 1024 = 65.536 token / iterasi
     learning_rate: float = 5e-4
     min_lr_ratio: float = 0.1
     weight_decay: float = 0.1
     grad_clip: float = 1.0
-    max_iters: int = 8000
+    max_iters: int = 15259  # 15.259 x 65.536 = ~1,0 miliar token (sebelumnya 8000 = ~524 juta)
     warmup_iters: int = 400
     eval_interval: int = 250
     eval_iters: int = 40
@@ -71,7 +74,8 @@ class SiliconMindConfig:
         'mps' if torch.backends.mps.is_available() else 'cpu')
 
 
-config = SiliconMindConfig()
+config = BillyConfig()
+DATA_SIG = {}  # ciri urutan data (disimpan di checkpoint untuk mendeteksi data/batch yang berubah saat resume)
 
 SAMPLE_PROMPTS = ["Indonesia adalah", "Jakarta merupakan", "Pada zaman dahulu kala,"]
 
@@ -159,7 +163,7 @@ class CausalAttention(nn.Module):
 
         is_causal = True
         if cache is not None:
-            if cache['k'] is not None:       # decode: 1 token baru, lihat seluruh cache
+            if cache['k'] is not None:  # decode: 1 token baru, lihat seluruh cache
                 assert T == 1, "decode dengan cache hanya mendukung 1 token"
                 k = torch.cat([cache['k'], k], dim=2)
                 v = torch.cat([cache['v'], v], dim=2)
@@ -178,6 +182,7 @@ class CausalAttention(nn.Module):
 
 class SwiGLU(nn.Module):
     """FFN(x) = W3( SiLU(W1 x) * W2 x ) — W1 & W2 digabung jadi satu matmul."""
+
     def __init__(self, cfg):
         super().__init__()
         self.w12 = nn.Linear(cfg.n_embd, 2 * cfg.ffn_hidden, bias=False)
@@ -189,7 +194,7 @@ class SwiGLU(nn.Module):
         return self.dropout(self.w3(F.silu(gate) * up))
 
 
-class SiliconMindBlock(nn.Module):
+class BillyBlock(nn.Module):
     def __init__(self, cfg):
         super().__init__()
         self.ln1 = RMSNorm(cfg.n_embd)
@@ -203,13 +208,14 @@ class SiliconMindBlock(nn.Module):
         return x
 
 
-class SiliconMind(nn.Module):
+class Billy(nn.Module):
     """Billy: Token -> Embedding -> N x Block -> RMSNorm -> LM Head (weight tying)."""
+
     def __init__(self, cfg):
         super().__init__()
         self.cfg = cfg
         self.token_emb = nn.Embedding(cfg.vocab_size, cfg.n_embd)
-        self.blocks = nn.ModuleList([SiliconMindBlock(cfg) for _ in range(cfg.n_layer)])
+        self.blocks = nn.ModuleList([BillyBlock(cfg) for _ in range(cfg.n_layer)])
         self.ln_f = RMSNorm(cfg.n_embd)
         self.head = nn.Linear(cfg.n_embd, cfg.vocab_size, bias=False)
         self.token_emb.weight = self.head.weight
@@ -229,7 +235,7 @@ class SiliconMind(nn.Module):
         for i, block in enumerate(self.blocks):
             x = block(x, None if caches is None else caches[i], pos)
         x = self.ln_f(x)
-        if targets is None:          # inferensi: cukup posisi terakhir
+        if targets is None:  # inferensi: cukup posisi terakhir
             x = x[:, [-1], :]
         logits = self.head(x)
         loss = None
@@ -270,9 +276,9 @@ def probe_attention_backends():
         try:
             with sdpa_kernel([be]):
                 F.scaled_dot_product_attention(q, q, q, is_causal=True)
-            print(f"  Attention backend {name:<13}: tersedia")
+            print(f" Attention backend {name:<13}: tersedia")
         except RuntimeError:
-            print(f"  Attention backend {name:<13}: TIDAK tersedia di GPU ini")
+            print(f" Attention backend {name:<13}: TIDAK tersedia di GPU ini")
 
 
 # --- 4. CHECKPOINT SYSTEM ---
@@ -286,23 +292,39 @@ def save_checkpoint(model, optimizer, scheduler, scaler, step, loss, best_val, f
         'loss': loss,
         'best_val_loss': best_val,
         'config': asdict(config),
-        'model_name': 'SiliconMind (Billy)',
+        'data_sig': DATA_SIG,
+        'model_name': 'Billy',
     }
     tmp = filename + ".tmp"
     torch.save(state, tmp)
     os.replace(tmp, filename)  # atomic
-    print(f"  [Billy] Checkpoint tersimpan: {filename}")
+    print(f" [Billy] Checkpoint tersimpan: {filename}")
 
 
 def load_checkpoint(model, optimizer, scheduler, scaler, filename):
     if not os.path.exists(filename):
         return 0, float('inf')
     ckpt = torch.load(filename, map_location=config.device, weights_only=True)
+
+    saved = ckpt.get('config', {})
+    diff = [k for k in ('n_layer', 'n_head', 'n_embd', 'ffn_hidden', 'block_size', 'qk_norm')
+            if k in saved and saved[k] != getattr(config, k)]
+    if diff:
+        print(f" [WARN] config checkpoint berbeda untuk: {', '.join(diff)} — arsitektur harus sama.")
+
+    saved_sig = ckpt.get('data_sig')
+    if saved_sig and saved_sig != DATA_SIG:
+        print(" [WARN] urutan data berubah sejak checkpoint ini dibuat (ukuran data / batch / block_size berbeda): "
+              "urutan acak-tanpa-pengulangan dimulai dari awal, bukan melanjutkan yang lama.")
+
     model.load_state_dict(ckpt['model_state'])
     optimizer.load_state_dict(ckpt['optimizer_state'])
     scheduler.load_state_dict(ckpt['scheduler_state'])
-    scaler.load_state_dict(ckpt['scaler_state'])
-    print(f"  [Billy] Melanjutkan dari step {ckpt['step']}, loss: {ckpt['loss']:.4f}")
+    # Scaler hanya ada di GPU fp16 (T4). Checkpoint dari GPU bf16 (Ampere+) menyimpan state kosong,
+    # dan memuatnya ke scaler aktif akan error -> lewati kalau kosong.
+    if ckpt.get('scaler_state'):
+        scaler.load_state_dict(ckpt['scaler_state'])
+    print(f" [Billy] Melanjutkan dari step {ckpt['step']}, loss: {ckpt['loss']:.4f}")
     return ckpt['step'] + 1, ckpt.get('best_val_loss', float('inf'))
 
 
@@ -317,14 +339,66 @@ def load_bin(path):
     return np.memmap(path, dtype=np.uint16, mode='r')
 
 
-def get_batch(data, cfg):
+def get_eval_batch(data, cfg):
+    """Batch acak untuk evaluasi (train/val). Training sendiri memakai BlockSampler."""
     T = cfg.block_size
     ix = np.random.randint(0, len(data) - T - 1, size=cfg.batch_size)
-    x = torch.from_numpy(np.stack([data[i:i + T].astype(np.int64) for i in ix]))
-    y = torch.from_numpy(np.stack([data[i + 1:i + 1 + T].astype(np.int64) for i in ix]))
+    return to_device_xy(
+        np.stack([data[i:i + T].astype(np.int64) for i in ix]),
+        np.stack([data[i + 1:i + 1 + T].astype(np.int64) for i in ix]), cfg)
+
+
+def to_device_xy(x, y, cfg):
+    x, y = torch.from_numpy(x), torch.from_numpy(y)
     if cfg.device == 'cuda':
         return x.pin_memory().to('cuda', non_blocking=True), y.pin_memory().to('cuda', non_blocking=True)
     return x.to(cfg.device), y.to(cfg.device)
+
+
+class BlockSampler:
+    """Urutan data acak TANPA pengulangan dalam satu epoch, dan aman untuk resume.
+
+    Data dipotong jadi blok sepanjang block_size. Urutan blok diacak sekali per epoch
+    (seed tetap per epoch). Iterasi ke-N mengambil bagian ke-N dari urutan itu, jadi posisi
+    data murni fungsi dari nomor iterasi: tidak ada state yang perlu disimpan, dan setelah
+    resume urutannya persis melanjutkan (tanpa celah, tanpa pengulangan).
+    Mulai epoch ke-2, batas blok digeser acak supaya potongan teks tidak persis sama.
+    """
+
+    def __init__(self, data, cfg, seed=SEED):
+        self.data, self.cfg, self.seed = data, cfg, seed
+        self.T, self.B, self.accum = cfg.block_size, cfg.batch_size, cfg.grad_accum_steps
+        self.n_blocks = len(data) // self.T - 1  # -1: sisakan ruang untuk geser epoch & token target
+        assert self.n_blocks >= 1, "data terlalu kecil untuk satu blok"
+        self._epoch, self._perm, self._offset = None, None, 0
+
+    @property
+    def seqs_per_iter(self):
+        return self.B * self.accum
+
+    @property
+    def iters_per_epoch(self):
+        return self.n_blocks / self.seqs_per_iter
+
+    def _load_epoch(self, epoch):
+        if epoch != self._epoch:
+            rng = np.random.default_rng([self.seed, epoch])
+            self._offset = int(rng.integers(0, self.T)) if epoch > 0 else 0
+            self._perm = rng.permutation(self.n_blocks)
+            self._epoch = epoch
+
+    def batch(self, it, micro):
+        """Micro-batch ke-`micro` pada iterasi `it` (deterministik)."""
+        base = (it * self.accum + micro) * self.B
+        xs, ys = [], []
+        for j in range(self.B):
+            g = base + j
+            self._load_epoch(g // self.n_blocks)
+            start = self._offset + int(self._perm[g % self.n_blocks]) * self.T
+            chunk = self.data[start:start + self.T + 1].astype(np.int64)
+            xs.append(chunk[:-1])
+            ys.append(chunk[1:])
+        return to_device_xy(np.stack(xs), np.stack(ys), self.cfg)
 
 
 @torch.no_grad()
@@ -334,7 +408,7 @@ def estimate_loss(model, splits, autocast_ctx):
     for name, data in splits.items():
         losses = torch.zeros(config.eval_iters)
         for k in range(config.eval_iters):
-            xb, yb = get_batch(data, config)
+            xb, yb = get_eval_batch(data, config)
             with autocast_ctx():
                 _, loss = model(xb, yb)
             losses[k] = loss.item()
@@ -440,7 +514,7 @@ def sample_prompts(model, tokenizer, step, autocast_ctx):
                 txt = f"[error: {e}]"
             f.write(txt + "\n---\n")
             if i == 0:
-                print(f"  Sampel: {txt[:160]!r}")
+                print(f" Sampel: {txt[:160]!r}")
 
 
 # --- 7. MAIN ---
@@ -473,27 +547,27 @@ if __name__ == "__main__":
         config.compile = False
 
     print("=" * 60)
-    print("  SiliconMind — Billy Training Engine")
+    print(" Billy — Training Engine")
     print("=" * 60)
 
     if not os.path.exists(config.tokenizer_path):
-        sys.exit(f"  [ERROR] Tokenizer '{config.tokenizer_path}' tidak ada. "
+        sys.exit(f" [ERROR] Tokenizer '{config.tokenizer_path}' tidak ada. "
                  f"Jalankan train_tokenizer.py dulu.")
     tokenizer = BPETokenizer(config.tokenizer_path)
     config.vocab_size = tokenizer.vocab_size
     if config.vocab_size % 64 != 0:
-        print(f"  [WARN] vocab {config.vocab_size} bukan kelipatan 64.")
+        print(f" [WARN] vocab {config.vocab_size} bukan kelipatan 64.")
 
     autocast_ctx, use_scaler = get_amp_setup(config.device)
-    model = SiliconMind(config).to(config.device)
+    model = Billy(config).to(config.device)
 
     # ---- Mode generate saja ----
     if args.generate_only:
         path = config.best_ckpt if os.path.exists(config.best_ckpt) else config.latest_ckpt
         if not os.path.exists(path):
-            sys.exit("  [ERROR] Tidak ada checkpoint.")
+            sys.exit(" [ERROR] Tidak ada checkpoint.")
         step = load_weights(model, path)
-        print(f"  Memuat {path} (step {step})\n")
+        print(f" Memuat {path} (step {step})\n")
         generate(model, tokenizer, args.prompt, max_new_tokens=args.max_new_tokens,
                  temperature=args.temperature, autocast_ctx=autocast_ctx)
         sys.exit(0)
@@ -502,19 +576,23 @@ if __name__ == "__main__":
     train_path = os.path.join(config.data_dir, 'train.bin')
     val_path = os.path.join(config.data_dir, 'val.bin')
     if not (os.path.exists(train_path) and os.path.exists(val_path)):
-        sys.exit(f"  [ERROR] {train_path} / {val_path} tidak ada. Jalankan prepare_data.py dulu.")
+        sys.exit(f" [ERROR] {train_path} / {val_path} tidak ada. Jalankan prepare_data.py dulu.")
     train_data, val_data = load_bin(train_path), load_bin(val_path)
     min_len = config.block_size + 2
     if len(train_data) < min_len or len(val_data) < min_len:
-        sys.exit(f"  [ERROR] Data terlalu kecil (train {len(train_data):,}, val {len(val_data):,}).")
+        sys.exit(f" [ERROR] Data terlalu kecil (train {len(train_data):,}, val {len(val_data):,}).")
+
+    sampler = BlockSampler(train_data, config)
+    DATA_SIG.update({'n_blocks': sampler.n_blocks, 'seqs_per_iter': sampler.seqs_per_iter,
+                     'block_size': config.block_size})
 
     meta_path = os.path.join(config.data_dir, 'meta.json')
     tokens_per_byte = None
     if os.path.exists(meta_path):
         meta = json.load(open(meta_path))
         tokens_per_byte = meta.get('val_tokens_per_byte')
-        if meta.get('vocab_size') != config.vocab_size:
-            sys.exit(f"  [ERROR] vocab data ({meta.get('vocab_size')}) != tokenizer ({config.vocab_size}). "
+        if meta.get('vocab_size') not in (None, config.vocab_size):
+            sys.exit(f" [ERROR] vocab data ({meta.get('vocab_size')}) != tokenizer ({config.vocab_size}). "
                      f"Jalankan ulang prepare_data.py dengan tokenizer ini.")
 
     # ---- Optimizer, scheduler, compile ----
@@ -532,19 +610,38 @@ if __name__ == "__main__":
     start_step, best_val_loss = load_checkpoint(
         model, optimizer, scheduler, scaler, config.latest_ckpt)
 
+    if start_step > 0:
+        # Setelah resume, config SEKARANG yang jadi acuan (LR, weight decay, max_iters),
+        # bukan nilai lama yang tersimpan di checkpoint.
+        scheduler.base_lrs = [config.learning_rate] * len(optimizer.param_groups)
+        for g, wd in zip(optimizer.param_groups, (config.weight_decay, 0.0)):
+            g['initial_lr'] = config.learning_rate
+            g['weight_decay'] = wd
+            g['lr'] = config.learning_rate * lr_lambda(scheduler.last_epoch)
+        # Seed baru, supaya batch acak tidak mengulang urutan yang sama dengan awal run sebelumnya.
+        set_seed(SEED + start_step)
+
     use_compile = (config.compile and config.device == 'cuda' and hasattr(torch, 'compile')
                    and not sys.platform.startswith('win'))
     train_model = torch.compile(model) if use_compile else model  # model mentah tetap dipakai utk eval/generate
 
     tokens_per_iter = config.batch_size * config.grad_accum_steps * config.block_size
     param_count = sum(p.numel() for p in model.parameters()) / 1e6
-    print(f"  Params  : {param_count:.2f}M   (embedding {config.vocab_size * config.n_embd / 1e6:.2f}M, tied)")
-    print(f"  Device  : {config.device}   compile={use_compile}   fp16-scaler={use_scaler}")
-    print(f"  Data    : train {len(train_data):,} tok | val {len(val_data):,} tok")
-    print(f"  Batch   : {config.batch_size} x {config.grad_accum_steps} accum x {config.block_size} "
+    planned_tokens = config.max_iters * tokens_per_iter
+    planned_epochs = config.max_iters / sampler.iters_per_epoch
+    print(f" Params : {param_count:.2f}M (embedding {config.vocab_size * config.n_embd / 1e6:.2f}M, tied)")
+    print(f" Device : {config.device} compile={use_compile} fp16-scaler={use_scaler}")
+    print(f" Data   : train {len(train_data):,} tok | val {len(val_data):,} tok")
+    print(f" Batch  : {config.batch_size} x {config.grad_accum_steps} accum x {config.block_size} "
           f"= {tokens_per_iter:,} tok/iter")
-    print(f"  Target  : {config.max_iters} iter = {config.max_iters * tokens_per_iter / 1e6:,.0f}M token "
-          f"({config.max_iters * tokens_per_iter / max(len(train_data), 1):.2f} epoch)")
+    print(f" Target : {config.max_iters} iter = {planned_tokens / 1e6:,.0f}M token "
+          f"({planned_epochs:.3f} epoch; 1 epoch = {sampler.iters_per_epoch:,.0f} iter, urutan acak tanpa pengulangan)")
+    if planned_epochs > 1.1 and config.dropout == 0.0:
+        print(f" [WARN] rencana {planned_epochs:.2f} epoch, padahal dropout=0.0 "
+              f"(diasumsikan sekitar 1 epoch). Tambah data atau pertimbangkan dropout.")
+    elif planned_epochs > 1.0:
+        extra = config.max_iters - sampler.iters_per_epoch
+        print(f" [INFO] {extra:,.0f} iterasi terakhir memutar ulang data dengan urutan acak baru (epoch ke-2).")
     probe_attention_backends()
     print("=" * 60 + "\n")
 
@@ -561,7 +658,12 @@ if __name__ == "__main__":
                     f"{fmt(lr, '.3e')},{fmt(gn, '.4f')},{fmt(tps, '.0f')}\n")
         csv_f.flush()
 
+    if start_step >= config.max_iters:
+        print(f" [INFO] step {start_step} sudah >= max_iters ({config.max_iters}); "
+              f"naikkan --max_iters untuk melanjutkan.")
+
     it, last_loss = start_step, float('nan')
+    done_step = start_step - 1  # iterasi terakhir yang update-nya benar-benar selesai
     run_loss = torch.zeros((), device=config.device)
     run_n = 0
     t_log = time.time()
@@ -573,8 +675,8 @@ if __name__ == "__main__":
             optimizer.zero_grad(set_to_none=True)
 
             step_loss = torch.zeros((), device=config.device)
-            for _ in range(config.grad_accum_steps):
-                xb, yb = get_batch(train_data, config)
+            for micro in range(config.grad_accum_steps):
+                xb, yb = sampler.batch(it, micro)
                 with autocast_ctx():
                     _, loss = train_model(xb, yb)
                 loss = loss / config.grad_accum_steps
@@ -586,6 +688,7 @@ if __name__ == "__main__":
             scaler.step(optimizer)
             scaler.update()
             scheduler.step()
+            done_step = it
             run_loss += step_loss
             run_n += 1
 
@@ -598,10 +701,10 @@ if __name__ == "__main__":
                 eta_h = (config.max_iters - it - 1) * tokens_per_iter / max(tps, 1) / 3600
                 lr_now = scheduler.get_last_lr()[0]
                 last_loss = avg
-                print(f"  it {it:>6} | loss {avg:.4f} | gnorm {gn_v:6.2f} | lr {lr_now:.2e} "
+                print(f" it {it:>6} | loss {avg:.4f} | gnorm {gn_v:6.2f} | lr {lr_now:.2e} "
                       f"| {tps:,.0f} tok/s | ETA {eta_h:.1f} jam")
                 if not math.isfinite(gn_v) or gn_v > 10:
-                    print(f"  [WARN] grad norm {gn_v:.2f} — cek stabilitas (LR terlalu tinggi / data rusak?)")
+                    print(f" [WARN] grad norm {gn_v:.2f} — cek stabilitas (LR terlalu tinggi / data rusak?)")
                 log_row(it, 'step', train_loss=avg, lr=lr_now, gn=gn_v, tps=tps)
                 run_loss.zero_()
                 run_n = 0
@@ -613,7 +716,7 @@ if __name__ == "__main__":
                 bpb = losses['val'] / math.log(2) * tokens_per_byte if tokens_per_byte else None
                 lr_now = scheduler.get_last_lr()[0]
                 bpb_s = f" | BPB {bpb:.4f}" if bpb else ""
-                print(f"  [EVAL] it {it:>6} | train {losses['train']:.4f} | val {losses['val']:.4f} "
+                print(f" [EVAL] it {it:>6} | train {losses['train']:.4f} | val {losses['val']:.4f} "
                       f"| PPL {math.exp(losses['val']):.2f}{bpb_s}")
                 log_row(it, 'eval', train_loss=losses['train'], val_loss=losses['val'], bpb=bpb, lr=lr_now)
 
@@ -623,7 +726,7 @@ if __name__ == "__main__":
                                     it, losses['val'], best_val_loss, config.best_ckpt)
                 if config.sample_at_eval:
                     sample_prompts(model, tokenizer, it, autocast_ctx)
-                    model.train()
+                model.train()
                 run_loss.zero_()
                 run_n = 0
                 t_log = time.time()  # waktu eval tidak dihitung ke throughput
@@ -633,19 +736,22 @@ if __name__ == "__main__":
                                 it, last_loss, best_val_loss, config.latest_ckpt)
 
     except KeyboardInterrupt:
-        print("\n  [Billy] Interrupted — menyimpan checkpoint terakhir...")
+        print("\n [Billy] Interrupted — menyimpan checkpoint terakhir...")
 
-    save_checkpoint(model, optimizer, scheduler, scaler,
-                    it, last_loss, best_val_loss, config.latest_ckpt)
+    # Simpan hanya kalau ada iterasi yang selesai. step = iterasi terakhir yang SELESAI
+    # (bukan iterasi yang terpotong), supaya scheduler dan nomor step tetap sinkron saat resume.
+    if done_step >= start_step:
+        save_checkpoint(model, optimizer, scheduler, scaler,
+                        done_step, last_loss, best_val_loss, config.latest_ckpt)
     csv_f.close()
 
     # ---- Tes generasi dengan model TERBAIK ----
     if os.path.exists(config.best_ckpt):
         step = load_weights(model, config.best_ckpt)
-        print(f"  [Billy] Memuat checkpoint terbaik (step {step})")
-    print("\n" + "=" * 60)
-    print("  Billy — Text Generation Test")
-    print("=" * 60)
-    for p in SAMPLE_PROMPTS:
-        generate(model, tokenizer, p, max_new_tokens=120, autocast_ctx=autocast_ctx)
-        print("-" * 40)
+        print(f" [Billy] Memuat checkpoint terbaik (step {step})")
+        print("\n" + "=" * 60)
+        print(" Billy — Text Generation Test")
+        print("=" * 60)
+        for p in SAMPLE_PROMPTS:
+            generate(model, tokenizer, p, max_new_tokens=120, autocast_ctx=autocast_ctx)
+            print("-" * 40)
